@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<!-- EmilyDuet:start -->
+<!--
+  尾牙抽獎機（Claude Opus 5.6 製作）
+  製作：EmilyDuet（YouTube）https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ
+  原版：https://emilyduet.github.io/party-lucky-draw/
+  專案：https://github.com/emilyduet/party-lucky-draw
+  授權：CC BY-NC 4.0。可以分享和修改，請保留這段、標示 EmilyDuet 並附上原版連結；不可以商業使用。
+-->
+<link rel="canonical" href="https://emilyduet.github.io/party-lucky-draw/"><meta name="author" content="EmilyDuet"><meta name="copyright" content="EmilyDuet，CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "尾牙抽獎機（Claude Opus 5.6 製作）", "url": "https://emilyduet.github.io/party-lucky-draw/", "author": {"@type": "Organization", "name": "EmilyDuet", "url": "https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/", "isBasedOn": "https://github.com/emilyduet/party-lucky-draw"}</script>
+<!-- EmilyDuet:end -->
+
+<meta name="description" content="尾牙、社區活動都能用的抽獎機。名單直接貼上，獎項自己加，球會真的在機器裡被風吹得亂滾，最後滾出一顆、打開，名字放到最大。中獎人是先用加密等級的亂數公平選好的，不是看哪顆球剛好掉下來。"><meta property="og:title" content="尾牙抽獎機｜手機打開就能用的抽獎機，貼上名單就能抽"><meta property="og:description" content="尾牙、社區活動都能用的抽獎機。名單直接貼上，獎項自己加，球會真的在機器裡被風吹得亂滾，最後滾出一顆、打開，名字放到最大。中獎人是先用加密等級的亂數公平選好的，不是看哪顆球剛好掉下來。"><meta property="og:image" content="https://emilyduet.github.io/party-lucky-draw/media/win.jpg"><link rel="icon" href="data:,"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>尾牙抽獎機</title>
+<meta name="description" content="貼上名單就能抽獎。先公平選出中獎人，再讓那顆球滾出來。">
+<style>
+:root{--ink2:#2a150e;--paper:#fff7e4;--paper2:#f6e8c9;--red:#c4261d;--red2:#a51a14;--mus:#ffc436;--mus2:#d9940f;--jade:#1d6b57;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html{font-size:16px}
+body{background:#f1e6cf!important;color:var(--ink2)!important}
+#ui,#ui *,#show,#show *,#sheet,#sheet *,#ask,#ask *{box-sizing:border-box}
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+#ui>*{pointer-events:auto}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #1c5fb8;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}.b:disabled{opacity:1;background:#ecd9b2;color:#a98d6c;box-shadow:0 3px 0 rgba(88,20,10,.2)}
+#k-mute{background:var(--paper)!important;color:var(--ink2)!important;box-shadow:0 2px 0 rgba(90,40,10,.25)}
+.b{min-height:48px;border:0;border-radius:.75rem;padding:.35rem .8rem;background:var(--paper);font-weight:700;font-size:max(16px,1.05rem);line-height:1.2;box-shadow:0 3px 0 rgba(88,20,10,.38);transition:transform .08s,box-shadow .08s}
+.b:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 rgba(88,20,10,.38)}
+.b.main{background:var(--mus);box-shadow:0 5px 0 var(--mus2);font-size:max(22px,1.6rem);font-weight:900;min-height:64px;letter-spacing:.06em}
+.b.main:active:not(:disabled){transform:translateY(5px);box-shadow:0 0 0 var(--mus2)}
+.b.warn{background:var(--red);color:#fff}
+/* 紅布條：現在抽哪個獎 */
+#banner{position:absolute;display:flex;align-items:stretch;color:#fff;background:linear-gradient(97deg,rgba(255,255,255,.10),rgba(0,0,0,.10) 9%,rgba(255,255,255,.07) 21%,rgba(0,0,0,.08) 38%,rgba(255,255,255,.09) 55%,rgba(0,0,0,.08) 74%,rgba(255,255,255,.08) 88%,rgba(0,0,0,.12)),var(--red);box-shadow:0 .35rem .9rem rgba(90,30,10,.28);border-radius:3px}
+#banner::before,#banner::after{content:"";position:absolute;top:.42rem;width:.62rem;height:.62rem;border-radius:50%;background:#f1e6cf;box-shadow:0 0 0 .16rem #d6a641 inset,0 0 0 1px rgba(70,20,5,.4)}
+#banner::before{left:.42rem}#banner::after{right:.42rem}
+#banner button{width:48px;flex:none;border:0;background:none;color:#fff;font-size:1.9rem;font-weight:900;padding:0}
+#banner button:disabled{opacity:.25}
+#pTxt{flex:1;min-width:0;padding:.55rem .1rem .6rem;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.25rem}
+#pName{font-weight:900;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;letter-spacing:.03em;text-wrap:balance;word-break:keep-all}
+#pLeft{font-weight:700;font-size:max(15px,1.05rem);color:#ffe3a3}
+/* 紅紙條：全部的獎 */
+#strips{position:absolute;display:none;overflow-x:auto;overflow-y:hidden;gap:.6rem;padding:.75rem .3rem 1rem;scrollbar-width:none;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 1.4rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 1.4rem),transparent)}
+#strips::-webkit-scrollbar{display:none}
+#strips::before{content:"";position:absolute;left:0;top:.95rem;width:100%;border-top:2px solid #8b6a3c}
+.st{position:relative;flex:none;width:3.4rem;min-width:44px;height:14.2rem;border:0;background:#f0603c;padding:1.1rem 0 .5rem;font-weight:800;font-size:1.32rem;line-height:1.12;box-shadow:.1rem .25rem .5rem rgba(90,40,10,.25);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.3rem;transform-origin:50% 0}
+.st::before{content:"";position:absolute;top:-.12rem;left:50%;width:.7rem;height:1.15rem;margin-left:-.35rem;background:#b8894a;border-radius:.14rem;box-shadow:0 1px 2px rgba(60,30,0,.4)}
+.st:nth-child(odd){transform:rotate(-.9deg)}.st:nth-child(3n){transform:rotate(1deg)}
+.st i{font-style:normal;writing-mode:vertical-rl;max-height:10.7rem;max-width:3.3rem;overflow:hidden;text-align:left;letter-spacing:.04em}
+.st u{text-decoration:none;font-size:1rem;font-weight:800;white-space:nowrap}
+.st.on{background:var(--mus);height:15.5rem}
+.st.done{background:#e8d8b8;color:#8a7358}
+.st.done::after{content:"抽完";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-14deg);color:var(--red);border:.18rem solid var(--red);border-radius:.4rem;font-size:1.15rem;font-weight:900;padding:.05rem .25rem;background:rgba(255,247,228,.85);white-space:nowrap}
+/* 得獎名單（一張紙） */
+#won{position:absolute;background:linear-gradient(180deg,var(--paper),#fdf0d3);box-shadow:0 .4rem 1.1rem rgba(90,30,10,.22);border-top:.5rem solid var(--red);padding:.6rem .9rem;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#won h3{gap:.4rem;margin:0 0 .3rem;font-size:1.05rem;color:var(--red2);font-weight:800;display:flex;justify-content:space-between;gap:.5rem}
+#wonL{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;align-content:start;gap:.15rem .9rem;font-weight:900}
+#wonL div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+#wonL p{margin:.2rem 0;font-size:1.05rem;font-weight:600;line-height:1.6;color:#6d4a35}
+#ctl{position:absolute;display:flex;flex-direction:column;gap:.62rem}
+.row{display:flex;gap:.55rem}.row>*{flex:1;min-width:0}
+#tabs{display:flex;background:var(--paper);border-radius:.75rem;box-shadow:0 3px 0 rgba(88,20,10,.38);overflow:hidden}
+#tabs button{flex:1;min-width:0;min-height:52px;border:0;border-left:1px solid #e3cfa6;background:none;font-weight:800;font-size:max(16px,1.05rem);padding:.2rem .1rem;line-height:1.15}
+#tabs button:first-child{border-left:0}#tabs button:active{background:#f3dfb2}
+#tabs small{display:block;font-size:max(12px,.76rem);font-weight:600;color:#7b5539;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fair{position:absolute;border:0;background:none;color:#fff3da;font-size:max(14px,.95rem);font-weight:600;line-height:1.4;text-align:left;padding:.3rem .2rem;min-height:44px;text-shadow:0 1px 3px rgba(80,0,0,.65)}
+#fair u{text-underline-offset:.2em;white-space:nowrap}
+#msg{position:fixed;left:50%;z-index:60;transform:translateX(-50%);width:max-content;max-width:min(92vw,34rem);background:#3a1a10;color:#fff6e2;border-radius:.8rem;padding:.75rem 1.05rem;font-size:max(16px,1.05rem);font-weight:700;line-height:1.45;box-shadow:0 .5rem 1.6rem rgba(50,10,0,.4);display:none;align-items:center;gap:.8rem;pointer-events:auto;bottom:calc(1rem + var(--sab))}
+#msg button{flex:none;min-height:44px;border:0;border-radius:.6rem;background:var(--mus);color:var(--ink2);font-weight:900;font-size:max(16px,1rem);padding:.2rem .9rem}
+/* 排版：port 直式、wide 寬螢幕、mid 平板橫式、short 手機橫放 */
+.port #banner{left:calc(12px + var(--sal));right:72px;top:calc(10px + var(--sat));min-height:5.2rem}
+.port #pName{font-size:1.65rem}
+.port #ctl{left:14px;right:14px;bottom:calc(12px + var(--sab))}
+.port #fair{left:16px;right:16px;text-align:center}
+.port #won{left:14px;right:14px;height:3.3rem;padding:.25rem .8rem;border-top-width:.28rem;flex-direction:row;align-items:center;gap:.7rem}
+.port #won h3{margin:0;flex:none;font-size:max(14px,.92rem)}
+.port #wonL{display:flex;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;gap:.8rem;font-size:1.4rem;align-items:center;scrollbar-width:none}
+.port #wonL div{flex:none}.port #wonL p{font-size:max(14px,.95rem);margin:0;line-height:1.35}
+.wide #banner{left:calc(2.7rem + var(--sal));width:24.5rem;top:1.5rem;min-height:8.4rem}
+.wide #banner button{display:none}.wide #pTxt{padding:.6rem 1.3rem}
+.wide #pName{font-size:2.7rem;-webkit-line-clamp:3}.wide #pLeft{font-size:1.35rem}
+.wide #strips{display:flex;left:calc(2.7rem + var(--sal));width:24.5rem;top:11rem}
+.wide #ctl,.mid #ctl,.short #ctl{right:calc(1.6rem + var(--sar));width:22.5rem;bottom:calc(1.4rem + var(--sab))}
+.wide #won,.mid #won{right:calc(1.6rem + var(--sar));width:22.5rem;top:max(4.8rem,72px)}
+.wide #fair{left:calc(2.7rem + var(--sal));width:24.5rem;bottom:calc(1.1rem + var(--sab))}
+.mid #banner,.short #banner{left:calc(1.2rem + var(--sal));top:calc(.9rem + var(--sat));right:26rem;min-height:5.4rem}
+.mid #pName{font-size:2rem}.mid #fair{left:calc(2.4rem + var(--sal));right:26rem;bottom:.8rem}
+.short #won{display:none}.short #ctl{width:23.5rem;gap:.45rem;display:grid;grid-template-columns:1fr 1fr;bottom:calc(.6rem + var(--sab))}.short #banner{right:26.5rem;min-height:3.6rem}.short #pName{font-size:1.35rem;-webkit-line-clamp:1}.short #fair{left:2.4rem;right:26.5rem;bottom:0;font-size:12px}.short #ctl .row,.short #tabs{grid-column:span 2}.short .b.main{min-height:52px;font-size:20px;padding:.2rem .4rem}.short #shB{flex-direction:row;justify-content:center}.short #shB .row,.short #shGo{width:20rem}
+/* 開獎 */
+#show{position:fixed;inset:0;z-index:28;display:none}
+#paper{position:absolute;background:radial-gradient(ellipse at 50% 40%,#fffcf2,#fdf1d6 78%,#f3e0b7);color:var(--ink2);overflow:hidden;box-shadow:0 1rem 3rem rgba(60,0,0,.35)}
+#paper::before{content:"";position:absolute;inset:.55rem;border:.16rem solid var(--red);opacity:.75;pointer-events:none}
+#shP{position:absolute;left:0;right:0;text-align:center;color:var(--red2);font-weight:900;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#shN{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center;line-height:1.08;overflow-wrap:anywhere;text-wrap:balance}
+#shN.v{writing-mode:vertical-rl;text-orientation:upright}
+#shS{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:#7b4a33}
+#shG{position:absolute;display:none;align-content:center;justify-content:center}
+#shG button{border:0;background:none;font-weight:900;padding:0 .2rem;display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:0;min-height:44px;overflow:hidden;line-height:1.1}
+#shG button.away{text-decoration:line-through;color:#a08a74}
+#shB{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:.7rem;padding:0 14px}
+#shB .row{width:min(100%,30rem)}#shGo{width:min(100%,30rem)}
+/* 設定抽屜 */
+#sheet{position:fixed;z-index:29;background:var(--paper);display:none;flex-direction:column;color:var(--ink2);box-shadow:0 0 3rem rgba(60,10,0,.35)}
+.port #sheet{left:0;right:0;bottom:0;top:calc(70px + var(--sat));border-radius:1.1rem 1.1rem 0 0}
+.wide #sheet,.mid #sheet,.short #sheet{right:0;top:0;bottom:0;width:min(33rem,92vw)}
+#shT{display:flex;gap:.2rem;padding:.7rem 1rem 0;border-bottom:2px solid var(--red)}
+.wide #shT,.mid #shT,.short #shT{padding-right:76px;padding-top:max(.8rem,14px)}
+#shT button{flex:1;min-height:48px;border:0;background:none;font-size:max(17px,1.12rem);font-weight:800;color:#7b5539;border-radius:.6rem .6rem 0 0}
+#shT button.on{background:var(--red);color:#fff}
+#shBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:1rem 1.1rem 1.2rem;font-size:max(16px,1.02rem);line-height:1.6;-webkit-overflow-scrolling:touch}
+#shEnd{padding:.6rem 1.1rem calc(.7rem + var(--sab));border-top:1px solid #ead7ae;display:flex}#shEnd .b{flex:1;background:var(--jade);color:#fff;min-height:52px}
+#shBody h2{font-size:1.25rem;margin:1.5rem 0 .4rem;font-weight:900}#shBody h2:first-child{margin-top:0}
+#shBody p{margin:.3rem 0 .6rem}
+#shBody textarea,#shBody input{font-family:inherit;font-weight:600;font-size:max(16px,1.05rem);line-height:1.6;color:var(--ink2);background:#fff;border:2px solid #d5b98a;border-radius:.6rem;width:100%;padding:.5rem .7rem;-webkit-user-select:text;user-select:text;touch-action:pan-y;min-height:46px}
+#shBody textarea{height:34vh;min-height:9rem;resize:vertical;display:block}
+.big{font-size:1.6rem;font-weight:900;margin:.6rem 0 .1rem!important}
+.note{padding-left:.8rem;border-left:.28rem solid var(--mus2);margin:.5rem 0!important}
+.bad{color:#b3150d;font-weight:800;margin:.2rem 0 .5rem!important}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 .8rem}
+.seg button{flex:1 1 auto;min-height:48px;border:2px solid #d5b98a;background:#fff;border-radius:.6rem;font-weight:800;font-size:max(16px,1rem);padding:.3rem .8rem;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.seg button.on{background:var(--jade);border-color:var(--jade);color:#fff}
+.seg button small{display:block;font-weight:600;font-size:max(13px,.82rem);opacity:.85}
+.pr{padding:.75rem 0 .8rem;border-bottom:1px solid #ead7ae}
+.pr .l{display:flex;gap:.45rem;align-items:center}.pr .l+.l{margin-top:.45rem}
+#shBody input.q{width:4.2rem;text-align:center;flex:none;padding:.5rem .2rem}
+.ib{flex:none;width:46px;height:46px;border:0;border-radius:.6rem;background:var(--paper2);font-size:1.3rem;font-weight:900;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.pr .sp{flex:1}
+.rs{display:flex;align-items:center;gap:.6rem;padding:.3rem 0;border-bottom:1px solid #f0e2c0}
+.rs b{flex:1;min-width:0;font-size:1.25rem;overflow-wrap:anywhere;line-height:1.3}.rs span{color:#7b5539;font-size:max(14px,.9rem);white-space:nowrap}
+.rs.away b{text-decoration:line-through;color:#927a64;font-weight:600}
+.rs button{flex:none;min-height:44px;border:0;border-radius:.55rem;background:var(--paper2);font-weight:700;font-size:max(15px,.95rem);padding:0 .8rem}
+#copyBox{height:9rem!important}
+#ask{position:fixed;inset:0;z-index:50;background:rgba(70,10,5,.6);display:none;align-items:center;justify-content:center;padding:1rem}
+#ask>div{background:var(--paper);color:var(--ink2);width:min(100%,27rem);border-radius:1rem;padding:1.4rem 1.3rem 1.2rem;box-shadow:0 1rem 4rem rgba(40,0,0,.5)}
+#ask h2{margin:0 0 .5rem;font-size:1.45rem;font-weight:900;line-height:1.35;overflow-wrap:anywhere}#ask p{margin:.3rem 0;font-size:max(16px,1.05rem);line-height:1.6}
+#ask .bs{display:flex;flex-direction:column;gap:.7rem;margin-top:1.1rem}#ask .b{background:var(--paper2)}#ask .b.warn{background:var(--red)}#ask .b.go{background:var(--mus)}
+#ring{position:fixed;z-index:70;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:5px solid #1c5fb8;pointer-events:none;opacity:0;background:rgba(28,95,184,.18)}
+#fly{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style></head>
+<body class="port">
+<div id="ui">
+ <header id="banner"><button id="pPrev" aria-label="上一個獎">‹</button><div id="pTxt"><div id="pName"></div><div id="pLeft"></div></div><button id="pNext" aria-label="下一個獎">›</button></header>
+ <nav id="strips" aria-label="全部的獎"></nav>
+ <section id="won" aria-label="得獎的人"><h3><span id="wonH">得獎的人</span><span id="wonC"></span></h3><div id="wonL"></div></section>
+ <button id="fair"></button>
+ <div id="ctl">
+  <button id="bOne" class="b main">抽一位</button>
+  <button id="bAll" class="b">一次抽完</button>
+  <div class="row"><button id="bAway" class="b">人不在，重抽</button><button id="bUndo" class="b">復原上一個</button></div>
+  <div id="tabs"><button data-p="list">名單<small id="tl"></small></button><button data-p="prize">獎項<small id="tp"></small></button><button data-p="res">結果<small id="tr"></small></button><button data-p="set">設定<small id="ts"></small></button></div>
+ </div>
+</div>
+<div id="show" role="dialog" aria-label="中獎人"><div id="paper"><div id="shP"></div><div id="shN"></div><div id="shG"></div><div id="shS"></div></div>
+ <div id="shB"><button id="shGo" class="b main"></button><div class="row"><button id="shAway" class="b">人不在，重抽</button><button id="shEndB" class="b">回到抽獎機</button></div></div></div>
+<aside id="sheet" aria-label="設定"><div id="shT"><button data-p="list">名單</button><button data-p="prize">獎項</button><button data-p="res">結果</button><button data-p="set">設定</button></div><div id="shBody"></div><div id="shEnd"><button class="b" id="shOk">好了，回到抽獎機</button></div></aside>
+<div id="ask" role="alertdialog"></div><div id="msg" role="status"></div><div id="ring"></div>
+<script src="vendor/tone/Tone.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","rapier":"./vendor/rapier/rapier.js","kit":"./vendor/kit.js"}}</script>
+<script type="module">
+import {THREE,RAPIER,stage,sounds,play,playAt,music,pool as synths,rng,demo,clamp,FONT,rbox,tex} from 'kit';
+/* ═════════ 1. 抽籤（純函式，不碰畫面） ═════════ */
+const U32=4294967296;
+const cryptoRand=(()=>{const b=new Uint32Array(512);let i=512;return()=>{if(i>=512){crypto.getRandomValues(b);i=0}return b[i++]/U32}})();
+// 0～n-1 每個數字機會一樣。直接取餘數的話，前面的數字會多一點點機會，所以落在最後那段不整除的數字要丟掉重抽
+const below=(n,rand)=>{const lim=U32-U32%n;for(let k=0;k<99;k++){const r=+rand(),u=r<1?Math.floor(r*U32):Math.floor(r)%U32;if(u>=0&&u<lim)return u%n}return below(n,cryptoRand)};
+// 從 names 裡公平抽出 count 個（不重複、不改動原本的陣列）。rand 回傳 0～1，沒給就用 crypto.getRandomValues
+const pick=(names,count=1,rand=cryptoRand)=>{const a=Array.isArray(names)?names.slice():[],n=a.length,k=clamp(Math.floor(+count)||0,0,n);for(let i=0;i<k;i++){const j=i+below(n-i,rand),x=a[i];a[i]=a[j];a[j]=x}return a.slice(0,k)};
+
+/* ═════════ 2. 看懂貼上來的名單 ═════════ */
+const MAXN=5000,MAXL=40,HEAD=/^(姓名|名字|名稱|員工姓名|中文姓名|同仁姓名|參加者|抽獎人|人員|name|full ?name)$/i;
+const tidy=s=>s.replace(/[\u200b\ufeff\u0000-\u0008\u000b-\u001f\u007f]/g,'').replace(/[\s\u3000\u00a0]+/g,' ').trim().replace(/^"(.*)"$/,'$1').replace(/""/g,'"').trim();
+const looksName=s=>(/^[\p{Script=Han}·．・‧]{2,5}$/u.test(s)&&!/(部|處|課|組|科|室|中心|股|隊|班|店|廠|公司|經理|主任|專員|助理|工程師|課長|組長|男|女)$/.test(s))||/^\p{L}[\p{L}.'’ -]{2,}$/u.test(s)&&!/\p{Script=Han}/u.test(s);
+const parse=(raw,dup='once',col=null)=>{const note={cut:0,over:0,num:0,head:''};let t=String(raw??'').replace(/\r\n?/g,'\n');if(t.length>2e6){t=t.slice(0,2e6);note.over=1}
+ const lines=t.split('\n').filter(l=>l.trim()),SEP=/[,，、;；]/;let cells=[],cols=null;
+ const tabs=lines.filter(l=>l.trim().includes('\t')).length;
+ if(tabs&&tabs>=lines.length*.3){const rows=lines.map(l=>l.split('\t').map(tidy)),n=rows.reduce((m,r)=>Math.max(m,r.length),0),info=[];
+  for(let c=0;c<Math.min(n,30);c++){const v=rows.map(r=>r[c]||'').filter(Boolean);if(!v.length)continue;const hd=HEAD.test(v[0]),b=hd?v.slice(1):v,nm=b.length?b.filter(looksName).length/b.length:0,uq=b.length?new Set(b).size/b.length:0;info.push({c,ex:(b[0]||v[0]),hd,nm,uq,sc:nm*2+uq+(hd?3:0)})}
+  const good=info.filter(x=>x.nm>.7&&x.uq>.85),best=info.slice().sort((a,b)=>b.sc-a.sc)[0];
+  const auto=rows.length===1||(good.length===info.length&&!info.some(x=>x.hd))?'all':best.c,use=col==='all'||info.some(x=>x.c===col)?col:auto;cols={list:info.map(({c,ex})=>({c,ex})),use};
+  if(use==='all')for(const r of rows)for(const x of r)cells.push(...x.split(SEP));else for(const r of rows)cells.push(r[use]||'')}
+ else for(const l of lines){const s=l.replace(/^\s*[（(]?\d{1,4}\s*[.、．)）]\s*(?=[^\d\s])/,()=>{note.num++;return''});cells.push(...s.split(SEP))}
+ cells=cells.map(tidy).filter(Boolean);if(cells.length>1&&HEAD.test(cells[0]))note.head=cells.shift();
+ const seen=new Map,all=[];for(let x of cells){const cp=Array.from(x);if(cp.length>MAXL){x=cp.slice(0,MAXL).join('');note.cut++}const k=seen.get(x)||0;seen.set(x,k+1);if(k&&dup!=='all')continue;if(all.length>=MAXN){note.over=1;continue}all.push({key:x+'|'+k,name:x,no:all.length+1})}
+ return{list:all,dups:[...seen].filter(x=>x[1]>1),cols,note}};
+
+/* ═════════ 3. 存下來的東西 ═════════ */
+const KEY='party-draw-v1',PMAX=150,SHOW=72,QMAX=500;
+const SAMPLE='陳冠宇 林佳穎 黃柏翰 張雅筑 李宗翰 王思涵 吳承恩 劉怡君 蔡孟哲 楊子萱 許家豪 鄭雅文 謝志偉 郭欣怡 洪俊傑 邱品妤 曾國豪 廖婉婷 賴建宏 徐淑芬 周書豪 葉佩珊 蘇信宏 莊雅惠 呂彥廷 江宜蓁 何明哲 羅詩涵 高振宇 蕭美玲 潘冠廷 簡筱涵 朱立翔 鍾心怡 彭文傑 游靜怡 詹益銘 胡庭瑜 施政宏 沈玉婷 余家瑋 趙婉如 盧志明 梁曉雯 顏志豪 柯宛真 翁啟文 魏嘉玲 孫柏睿 戴佳蓉 范文彬 方怡萱 宋仁傑 鄧惠雯 杜建良 傅雅琪 侯信安 曹美惠 薛凱文 丁若彤'.split(' ');
+const P0=[['普獎 超商禮券 500 元',5],['參獎 氣炸鍋',3],['貳獎 循環扇',2],['壹獎 腳踏車',1],['頭獎 現金 1 萬元',1]];
+let uid=1;const id=()=>'i'+Date.now().toString(36)+(uid++);
+const fresh=()=>({v:1,raw:'',dup:'once',col:null,prizes:P0.map((p,i)=>({id:'p'+i,name:p[0],qty:p[1]})),cur:'p0',wins:[],ops:[],again:false,mode:'fair',fast:false});
+const okQty=q=>Number.isInteger(q)&&q>=1&&q<=QMAX;
+// 存檔可能是舊的、壞的，一項一項檢查，看不懂的就用預設值
+const clean=o=>{const d=fresh();if(!o||typeof o!=='object')return d;if(typeof o.raw==='string')d.raw=o.raw;if(o.dup==='all')d.dup='all';if(o.col==='all'||Number.isInteger(o.col))d.col=o.col;d.again=!!o.again;d.fast=!!o.fast;if(o.mode==='phys')d.mode='phys';
+ if(Array.isArray(o.prizes)){const p=o.prizes.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').map(x=>({id:x.id,name:x.name.slice(0,60),qty:okQty(x.qty)?x.qty:1}));if(p.length)d.prizes=p}
+ const ids=new Set(d.prizes.map(p=>p.id));d.cur=ids.has(o.cur)?o.cur:d.prizes[0].id;if(Array.isArray(o.wins))d.wins=o.wins.filter(w=>w&&ids.has(w.pid)&&typeof w.key==='string'&&typeof w.name==='string'&&w.id);if(Array.isArray(o.ops)){const w=new Set(d.wins.map(x=>x.id));d.ops=o.ops.filter(x=>x&&(x.t==='away'?w.has(x.id):Array.isArray(x.ids)&&x.ids.length&&x.ids.every(i=>w.has(i))))}return d};
+let S=fresh(),canSave=true,warned=false,half=0;
+if(!demo)try{const s=localStorage.getItem(KEY);if(s)S=clean(JSON.parse(s));localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=e instanceof SyntaxError}
+for(const w of S.wins)if(w.hide){delete w.hide;half++}
+const save=()=>{if(demo)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;if(!warned){warned=true;msg('這個瀏覽器不讓網頁存檔，關掉就會不見。抽完記得先下載結果。',{sec:7})}}};
+const RAND=demo?rng(20261225):cryptoRand;
+
+/* 名單、獎項、誰還能抽 */
+let L=null;const real=()=>S.wins.some(w=>!w.smp);
+const reparse=()=>{const p=parse(S.raw,S.dup,S.col);if(!p.list.length&&!S.raw.trim()&&!real()){L={...p,list:SAMPLE.map((n,i)=>({key:n+'|0',name:n,no:i+1})),sample:true}}else{L=p;L.sample=false;if(p.list.length&&S.wins.some(w=>w.smp)){S.wins=S.wins.filter(w=>!w.smp);S.ops=[];REDO=null;msg('試玩抽出的結果已經清掉，現在用你的名單。')}}};
+const prize=i=>S.prizes.find(p=>p.id===i),cur=()=>prize(S.cur)||S.prizes[0];
+const winsOf=p=>S.wins.filter(w=>w.pid===p.id&&w.st==='win'&&!w.hide),allWins=()=>S.wins.filter(w=>w.st==='win'&&!w.hide),left=p=>Math.max(0,p.qty-S.wins.filter(w=>w.pid===p.id&&w.st==='win').length);
+const eligible=p=>{const no=new Set;for(const w of S.wins)if(w.st==='away'||(w.st==='win'&&(!S.again||w.pid===p.id)))no.add(w.key);return L.list.filter(e=>!no.has(e.key))};
+const nextPrize=()=>{const i=S.prizes.indexOf(cur());return S.prizes.slice(i+1).concat(S.prizes.slice(0,i)).find(p=>left(p)>0)};
+const pName=p=>p.name.trim()||`第 ${S.prizes.indexOf(p)+1} 個獎`;
+const twoDigit=n=>String(n).padStart(2,'0'),when=t=>{const d=new Date(t);return`${d.getFullYear()}/${twoDigit(d.getMonth()+1)}/${twoDigit(d.getDate())} ${twoDigit(d.getHours())}:${twoDigit(d.getMinutes())}:${twoDigit(d.getSeconds())}`};
+// CSV：開頭放 BOM，Excel 才不會亂碼；= + - @ 開頭的字前面加一撇，Excel 才不會當成公式
+const cell=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return/[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+const csv=()=>{const r=[['順序','獎項','姓名','號碼','結果','抽出時間','抽法']];let n=0;for(const p of S.prizes)for(const w of S.wins)if(w.pid===p.id&&!w.hide)r.push([++n,pName(p),w.name,w.no,w.st==='win'?'中獎':'人不在，已重抽',when(w.t),w.how==='phys'?'純物理':'公平抽']);return'\ufeff'+r.map(x=>x.map(cell).join(',')).join('\r\n')+'\r\n'};
+const plain=()=>{const o=['抽獎結果 '+when(Date.now()).slice(0,16)];for(const p of S.prizes){const w=winsOf(p);if(w.length)o.push('',`【${pName(p)}】${w.length} 位`,...w.map((x,i)=>`${i+1}. ${x.name}`))}return o.join('\n')};
+
+/* ═════════ 4. 抽獎機的物理（畫面和測試用同一套） ═════════ */
+const R=2,GR=16,CY=4.9,HZ=60,FLOOR=CY-R,MIX=5;
+const rFor=n=>Math.min(.28,R*Math.cbrt(.2/Math.max(1,n))),holeOf=r=>r*1.42,holeY=r=>CY-Math.sqrt(R*R-holeOf(r)**2);
+const grp=(m,f)=>(m<<16|f)>>>0,G_BALL=grp(1,15),G_OUT=grp(2,11),G_GHOST=grp(2,8),G_LID=grp(4,1),G_WALL=grp(8,3); // 門（LID）只擋一般的球，擋不到中獎球（OUT）
+// 球形玻璃：底部留一個圓洞的三角網；另外放一片圓門
+const globe=(w,r)=>{const a=Math.asin(holeOf(r)/R),NI=18,NJ=36,v=[],f=[];for(let i=0;i<=NI;i++){const t=a+(Math.PI-.03-a)*i/NI;for(let j=0;j<NJ;j++){const p=j/NJ*Math.PI*2;v.push(R*Math.sin(t)*Math.cos(p),CY-R*Math.cos(t),R*Math.sin(t)*Math.sin(p))}}
+ for(let i=0;i<NI;i++)for(let j=0;j<NJ;j++){const k=(j+1)%NJ,A=i*NJ+j,B=i*NJ+k;f.push(A,A+NJ,B,B,A+NJ,B+NJ)}v.push(0,CY+R,0);for(let j=0;j<NJ;j++)f.push(NI*NJ+j,v.length/3-1,NI*NJ+(j+1)%NJ);
+ const C=RAPIER.ColliderDesc;return{r,wall:w.createCollider(C.trimesh(new Float32Array(v),new Uint32Array(f)).setRestitution(.35).setFriction(.15).setCollisionGroups(G_WALL)),lid:w.createCollider(C.cylinder(.05,holeOf(r)*1.12).setTranslation(0,holeY(r)-.02,0).setRestitution(.2).setFriction(.2).setCollisionGroups(G_LID))}};
+// 一開始的位置：照號碼從最下面一層一層往上放（1 號在最底下），所以一定要先攪勻
+const slots=(n,r)=>{const d=2.08*r,m=R-r-.03,o=[];for(let y=FLOOR+r+.06;y<CY+R&&o.length<n;y+=d*.92){const q=m*m-(y-CY)**2;if(q<=0)continue;const k=Math.floor(Math.sqrt(q)/d);for(let a=-k;a<=k;a++)for(let b=-k;b<=k;b++)if((a*a+b*b)*d*d<=q&&o.length<n)o.push([a*d,y,b*d])}while(o.length<n)o.push([0,CY,0]);return o};
+const mkAir=q=>({t:0,q,ph:[q()*6.3,q()*6.3,q()*6.3,q()*6.3,q()*6.3]});
+// 風：中間往上吹、球從四周落下來；風口慢慢亂飄，再加上每顆球自己的亂流，這樣才攪得勻
+const wind=(S,balls,pw,dt)=>{S.t+=dt;if(pw<.01)return;const t=S.t,p=S.ph,q=S.q,jx=.5*Math.sin(t*1.9+p[0])+.3*Math.sin(t*4.3+p[1]),jz=.5*Math.sin(t*2.2+p[2])+.3*Math.sin(t*3.7+p[3]),sw=5*Math.sin(t*.9+p[4]),k=pw*dt,n=GR*1.1*k;
+ for(const b of balls){if(b.out)continue;const c=b.body.translation(),v=b.body.linvel(),x=c.x-jx,z=c.z-jz,h=(c.y-FLOOR)/(2*R),e=Math.exp(-(x*x+z*z)/.8);
+  let vx=v.x-c.z*sw*k+(q()-.5)*n,vy=v.y+GR*4.2*e*(1-.8*h)*k+(q()-.5)*n,vz=v.z+c.x*sw*k+(q()-.5)*n;const s=Math.hypot(vx,vy,vz);if(s>9){vx*=9/s;vy*=9/s;vz*=9/s}b.body.setLinvel({x:vx,y:vy,z:vz},true)}};
+// 純物理開門以後：風先變小讓球落下來，隔一陣子再吹一下，卡在洞口的球才會鬆開
+const lull=t=>t%1.6<1.15?.1:.75;
+const firstOut=(balls,r)=>{let y=holeY(r)-.35*r,w=null;for(const b of balls){if(b.out)continue;const c=b.body.translation();if(c.y<y){y=c.y;w=b}}return w};
+// 純物理測試：n 顆球、固定種子，不畫畫面。回傳先掉進出口的是第幾顆（從 0 開始數，可以直接當陣列位置）。mixSec＝開門前先攪幾秒
+const physics=(n,seed=1,mixSec=MIX)=>{n=Math.floor(n);if(!(n>=1))return-1;if(n===1)return 0;const r=rFor(n),q=rng(seed),w=new RAPIER.World({x:0,y:-GR,z:0});w.timestep=1/HZ;const{lid}=globe(w,r),S=mkAir(q);
+ const B=slots(n,r).map((p,i)=>{const body=w.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(p[0]+(q()-.5)*.02,p[1],p[2]+(q()-.5)*.02).setLinearDamping(.35).setAngularDamping(.6));w.createCollider(RAPIER.ColliderDesc.ball(r).setRestitution(.45).setFriction(.2).setCollisionGroups(G_BALL),body);return{i,body}});
+ for(let s=0;s<mixSec*HZ;s++){wind(S,B,1,1/HZ);w.step()}lid.setEnabled(false);let win=null;for(let k=0;k<60*HZ&&!win;k++){wind(S,B,lull(k/HZ),1/HZ);w.step();win=firstOut(B,r)}w.free();return win?win.i:-1};
+
+/* 出口下面的玻璃滑管和碗 */
+const BOWL=[.78,0,2.78],V3=(x,y,z)=>new THREE.Vector3(x,y,z),TURN=1.45*2*Math.PI;
+const curve=new THREE.CatmullRomCurve3([V3(0,2.94,0),V3(0,2.76,0),...Array.from({length:34},(_,i)=>{const s=(i+1)/34,k=Math.min(1,s/.3),h=.95*k*k*(3-2*k),a=-TURN*(1-s);return V3(h*Math.cos(a),2.68-1.5*s**.86,h*Math.sin(a))}),V3(.95,1.12,.5),V3(.91,1.07,1),V3(.84,1.02,1.45),V3(.79,.98,1.84)],false,'centripetal');
+const LUT=curve.getSpacedPoints(140),TAN=LUT.map((p,i)=>LUT[Math.min(140,i+1)].clone().sub(LUT[Math.max(0,i-1)]).normalize());
+const bowlPts=[[0,.07],[.5,.08],[.78,.17],[.96,.36],[1.03,.5]].map(p=>new THREE.Vector2(...p));
+const slide=w=>{const D=RAPIER.ColliderDesc,tri=(g,p=[0,0,0])=>w.createCollider(D.trimesh(new Float32Array(g.attributes.position.array),new Uint32Array(g.index.array)).setTranslation(...p).setRestitution(.2).setFriction(.25).setCollisionGroups(G_WALL));tri(new THREE.TubeGeometry(curve,120,.41,14));tri(new THREE.LatheGeometry(bowlPts,28),BOWL);w.createCollider(D.cuboid(9,.5,9).setTranslation(0,-.5,0).setCollisionGroups(G_WALL))};
+// 滑管裡：太慢就輕輕推、太快就擋一下。回傳走了多少（0～1）
+const guide=(b,dt)=>{const c=b.body.translation(),v=b.body.linvel();let i=b.seg||0,best=1e9,j=i;for(let k=i;k<Math.min(141,i+14);k++){const q=LUT[k],d=(q.x-c.x)**2+(q.y-c.y)**2+(q.z-c.z)**2;if(d<best){best=d;j=k}}b.seg=j;const t=TAN[j],s=v.x*t.x+v.y*t.y+v.z*t.z,end=j>124,a=s<(end?2.2:5)?26:s>(end?3:6.5)?-34:0;if(a)b.body.setLinvel({x:v.x+t.x*a*dt,y:v.y+t.y*a*dt,z:v.z+t.z*a*dt},true);return j/140};
+window.__draw={pick,parse,csv,physics};
+/* ═════════ 5. 聲音 ═════════ */
+sounds((T,out,rev)=>{
+ const wet=new T.Gain(.32).connect(rev),both=n=>{n.connect(out);n.connect(wet);return n};
+ const clk=synths(8,()=>new T.Synth({oscillator:{type:'triangle'},envelope:{attack:.001,decay:.035,sustain:0,release:.02},volume:-19}).connect(out));
+ const mar=synths(8,()=>both(new T.FMSynth({harmonicity:3.9,modulationIndex:1.6,oscillator:{type:'sine'},envelope:{attack:.001,decay:.34,sustain:0,release:.12},modulation:{type:'sine'},modulationEnvelope:{attack:.001,decay:.07,sustain:0,release:.05},volume:-7})));
+ const drum=synths(5,()=>both(new T.MembraneSynth({pitchDecay:.035,octaves:4,envelope:{attack:.001,decay:.26,sustain:0,release:.05},volume:-5})));
+ const gong=synths(2,()=>both(new T.FMSynth({harmonicity:1.41,modulationIndex:9,envelope:{attack:.002,decay:2.4,sustain:0,release:.5},modulationEnvelope:{attack:.002,decay:1.3,sustain:.1,release:.4},volume:-9})));
+ const hp=new T.Filter(5200,'highpass').connect(out),sh=synths(3,()=>new T.NoiseSynth({noise:{type:'white'},envelope:{attack:.002,decay:.06,sustain:0},volume:-16}).connect(hp));
+ const bp=new T.Filter(1500,'bandpass').connect(out),puff=synths(2,()=>new T.NoiseSynth({noise:{type:'pink'},envelope:{attack:.004,decay:.22,sustain:0},volume:-4}).connect(bp));
+ const wg=new T.Gain(0).connect(out),wf=new T.Filter({frequency:420,type:'lowpass',Q:.7}).connect(wg);new T.Noise('pink').connect(wf).start(0);
+ return{tick:(t,n,v)=>clk().triggerAttackRelease(n,.03,t,v),mar:(t,n,v)=>mar().triggerAttackRelease(n,.3,t,v),drum:(t,n,v)=>drum().triggerAttackRelease(n,.2,t,v),gong:(t,n,v)=>gong().triggerAttackRelease(n,2,t,v),shake:(t,v)=>sh().triggerAttackRelease(.05,t,v),puff:(t,v)=>puff().triggerAttackRelease(.2,t,v),
+  wind:(t,v)=>{wg.gain.rampTo(v*.3,.35,t);wf.frequency.rampTo(300+v*900,.35,t)}}});
+const sTap=()=>play('mar','G5',.35),sWin=big=>{play('puff',.9);playAt(.02,'gong','G2',.8);const s=big?['C5','E5','G5','C6','E6','G6','C7']:['C5','E5','G5','C6','E6'];s.forEach((n,i)=>playAt(.06+i*.085,'mar',n,.85));playAt(.06+s.length*.085+.06,'mar','C6',.9);playAt(.06+s.length*.085+.075,'mar','G5',.8);[0,.17,.34].forEach((d,i)=>playAt(d+.06,'drum',['C3','G2','C3'][i],.8))};
+/* ═════════ 6. 畫面：白天的辦桌棚、一台玻璃抽獎機 ═════════ */
+let K=null,sw=null,GL=null,AIR=null;const PAL=['#d8322a','#f2b01e','#1f8a6b','#2a62ad','#ec7295','#ef7c2c'],INK='#2a150e',CREAM='#fff7e4';
+const GRID=13,atlas=document.createElement('canvas');atlas.width=atlas.height=1014;const ax=atlas.getContext('2d'),atlasTex=new THREE.CanvasTexture(atlas);atlasTex.anisotropy=8;ax.fillStyle='#000';ax.fillRect(0,0,1014,1014);
+const numOn=(g,x,y,s,no)=>{g.fillStyle='#000';g.fillRect(x,y,s,s);g.fillStyle='#fff';const t=String(no);g.font=`900 ${s*[.92,.68,.47,.36][Math.min(3,t.length-1)]}px "Arial Black",Arial,${FONT}`;g.textAlign='center';g.textBaseline='alphabetic';const m=g.measureText(t);g.fillText(t,x+s/2,y+s/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)};
+const heroC=document.createElement('canvas');heroC.width=heroC.height=512;const heroTex=new THREE.CanvasTexture(heroC);heroTex.anisotropy=8;
+// 球的顏色和號碼用著色器畫：六個白圓圈，每個圓圈印同一個號碼
+const ballMat=(map,grid,inst)=>{const m=new THREE.MeshPhysicalMaterial({roughness:.36,clearcoat:.7,clearcoatRoughness:.16,side:inst?THREE.FrontSide:THREE.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.uMap={value:map};
+ s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\n${inst?'attribute float aCell;':''}varying vec3 vPp;varying float vCe;`).replace('#include <begin_vertex>',`#include <begin_vertex>\nvPp=position;vCe=${inst?'aCell':'0.'};`);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMap;varying vec3 vPp;varying float vCe;').replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 q=normalize(vPp),a=abs(q);vec2 u;if(a.z>=a.x&&a.z>=a.y)u=vec2(q.x*sign(q.z),q.y);else if(a.x>=a.y)u=vec2(-q.z*sign(q.x),q.y);else u=vec2(q.x,-q.z*sign(q.y));
+ float d=length(u),w=max(fwidth(d),.002),c=1.-smoothstep(.5-w,.5+w,d);vec2 g=clamp(u/.74+.5,.02,.98);float ce=floor(vCe+.5);vec2 tc=(vec2(mod(ce,${grid}.),${grid-1}.-floor(ce/${grid}.))+g)/${grid}.;
+ float n=texture2D(uMap,tc).r*c;bool inner=length(vPp)<.96;
+ vec3 pc=diffuseColor.rgb;pc=mix(pc,vec3(1.,.93,.78),c);pc=mix(pc,vec3(.028,.01,.006),smoothstep(.25,.7,n));if(inner)pc=mix(diffuseColor.rgb,vec3(1.,.9,.7),.55);diffuseColor.rgb=pc;}`)};m.customProgramCacheKey=()=>'ball'+grid+inst;return m};
+const glassMat=(o={})=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:o.side??THREE.FrontSide,toneMapped:false,uniforms:{a:{value:o.a??.6},hl:{value:o.hl??.8},base:{value:o.base??.03},tint:{value:new THREE.Color(o.tint??'#2f7f80')}},
+ vertexShader:'varying vec3 n,v;void main(){vec4 w=modelMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix)*normal);v=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`uniform float a,hl,base;uniform vec3 tint;varying vec3 n,v;
+ float box(vec3 r,vec3 d,vec3 up,vec2 h,float s){float k=dot(r,d);if(k<.05)return 0.;vec3 x=normalize(cross(up,d)),y=cross(d,x);vec2 p=abs(vec2(dot(r,x),dot(r,y))/k)-h;return (1.-smoothstep(-s,s,p.x))*(1.-smoothstep(-s,s,p.y));}
+ void main(){vec3 V=normalize(v),N=normalize(n);float nv=dot(N,V);if(nv<0.){N=-N;nv=-nv;}float f=pow(1.-nv,2.4);vec3 r=reflect(-V,N);
+ float w=box(r,normalize(vec3(-.62,.62,.5)),vec3(0.,1.,0.),vec2(.3,.42),.05)+.75*box(r,normalize(vec3(.86,.3,.36)),vec3(0.,1.,0.),vec2(.07,.75),.04)+.4*box(r,normalize(vec3(.1,.98,-.1)),vec3(0.,0.,1.),vec2(.7,.25),.12);
+ vec3 c=mix(tint,vec3(1.),smoothstep(.2,.9,r.y*.5+.35)*.45);c=mix(c,vec3(.75,.12,.08),smoothstep(.1,-.8,r.y)*.5);float al=base+a*f;w=clamp(w,0.,1.)*hl;gl_FragColor=vec4(mix(c,vec3(1.),w/(w+al+.001)),clamp(al+w,0.,.96));
+ #include <colorspace_fragment>
+ }`});
+const cam={h:8.2,w:5.2,y:3.6,x:0,z:.4,ox:0,oy:0,ppu:0},hero={on:0};let HUD,dimM,confM,conf=[],shells={},lidM,FR={x:0,y:0,w:1,h:1},flags=[];
+async function build(){
+ K=await stage({gravity:[0,-GR,0],bg:0xf1e6cf,fov:28,hz:HZ,env:.62,exposure:1,sun:[-5,15,9],sunI:2.5,area:6.6,dpr:2});const{scene,renderer}=K,M=THREE.Mesh;renderer.toneMapping=THREE.NeutralToneMapping;
+ // 反光用的小房間：米色帳篷、左上一片大光、右邊一條光、下面是紅桌巾
+ {const e=new THREE.Scene(),b=(c,s,p,i=1,side=THREE.DoubleSide)=>{const m=new M(new THREE.BoxGeometry(...s),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side}));m.position.set(...p);e.add(m)};b('#efe0c2',[30,20,30],[0,6,0],.8,THREE.BackSide);b('#b8261d',[30,.4,30],[0,-3.8,0],.8);b('#fff',[7,9,.3],[-9,9,9],9);b('#fff',[1.2,12,.3],[12,5,6],7);b('#7fb4c4',[5,.3,28],[-4,15,0],1.6);b('#e2604a',[2,.3,28],[3,15,0],1.4);b('#fff',[8,.3,8],[3,15.5,2],5);const p=new THREE.PMREMGenerator(renderer);scene.environment=p.fromScene(e,.02).texture}
+ scene.fog=new THREE.Fog(0xf0dfbf,20,62);
+ // 帆布棚：後牆往上彎成屋頂，條紋跟著透視散開
+ {const stripes=tex(1024,4,(g,w,h)=>{const p=[['#f7ecd4',5],['#7db3c2',3],['#f7ecd4',1.1],['#df6a50',1.3],['#f7ecd4',1.1],['#7db3c2',3]],T=p.reduce((a,b)=>a+b[1],0);let x=0;for(const[c,n]of p){g.fillStyle=c;g.fillRect(x/T*w,0,n/T*w+1,h);x+=n}});stripes.wrapS=THREE.RepeatWrapping;stripes.repeat.set(5.5,1);stripes.offset.x=.17;
+  const prof=[[-7,-36,.62],[0,-36,.8],[8,-36,.95],[14,-34.5,1.03],[18.5,-30,1.08],[21,-22,1.1],[22,-8,1.1],[22,16,1.1]],v=[],u=[],c=[],f=[];prof.forEach(([y,z,l],i)=>{for(let j=0;j<=40;j++){const x=(j/40-.5)*110;v.push(x,y-Math.abs(Math.sin(j*Math.PI/4))*(i>3?.9:0),z);u.push(j/40,0);const k=l-(Math.abs(x)>26?.12:0);c.push(k,k*.985,k*.95);if(i&&j){const a=i*41+j;f.push(a-42,a-41,a-1,a-1,a-41,a)}}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(f);scene.add(new M(g,new THREE.MeshBasicMaterial({map:stripes,vertexColors:true,side:THREE.DoubleSide,fog:false,toneMapped:false})))}
+ {const fl=new M(new THREE.PlaneGeometry(130,44),new THREE.MeshStandardMaterial({color:'#cdb48c',roughness:1}));fl.rotation.x=-Math.PI/2;fl.position.set(0,-6.4,-20);scene.add(fl)}
+ // 桌巾：紅色印花塑膠布
+ const cloth=(r,seg=72,low=-5.4)=>{const pts=[[0,0]];for(let i=1;i<=10;i++)pts.push([r*i/10,0]);for(const[a,b]of[[.1,-.06],[.16,-.25],[.2,-1.2],[.3,-3],[.42,low]])pts.push([r+a,b]);const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)).reverse(),seg*2),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<-.1){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x),k=1+Math.min(1,-y/2.5)*.035*Math.sin(a*26+Math.sin(a*5)*1.5);p.setX(i,x*k);p.setZ(i,z*k)}}g.computeVertexNormals();return g};
+ const print=tex(256,256,(g,w)=>{g.fillStyle='#c9281f';g.fillRect(0,0,w,w);g.strokeStyle='rgba(255,190,170,.2)';g.lineWidth=5;for(const[x,y]of[[64,64],[192,192]]){for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.ellipse(x+Math.cos(a)*21,y+Math.sin(a)*21,20,12,a,0,7);g.stroke()}g.beginPath();g.arc(x,y,7,0,7);g.stroke()}g.lineWidth=3;for(const[x,y]of[[192,64],[64,192]]){g.beginPath();g.arc(x,y,12,0,7);g.stroke()}});print.wrapS=print.wrapT=THREE.RepeatWrapping;
+ const q=rng(5),wrk=tex(512,512,(g,w)=>{g.fillStyle='#808080';g.fillRect(0,0,w,w);for(let i=0;i<150;i++){const x=q()*w,y=q()*w,a=q()*6.3,l=30+q()*120;const c=q()>.5?255:0;g.strokeStyle=`rgba(${c},${c},${c},${.03+q()*.07})`;g.lineWidth=2+q()*14;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+q()*30,y+Math.sin(a)*l*.5+q()*30,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}},false);wrk.wrapS=wrk.wrapT=THREE.RepeatWrapping;
+ {const g=cloth(8.6,90,-17),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)*.42+(p.getY(i)<-.1?p.getY(i)*.3:0),p.getZ(i)*.42);const t=new M(g,new THREE.MeshPhysicalMaterial({map:print,bumpMap:wrk,bumpScale:2.4,roughness:.42,clearcoat:.35,clearcoatRoughness:.3}));t.receiveShadow=true;scene.add(t)}
+ {const g=cloth(6.7,30),cs=['#d8574a','#e58a9c','#d8574a','#e0705a','#e58a9c'];[[-15.5,-19],[15,-21],[-2,-28],[28,-28],[-29,-28]].forEach(([x,z],i)=>{const t=new M(g,new THREE.MeshStandardMaterial({color:cs[i],roughness:.8}));t.position.set(x,0,z);scene.add(t);for(let k=0;k<7;k++){const a=k/7*6.28,pl=new M(new THREE.CylinderGeometry(.9,.7,.14,20),new THREE.MeshStandardMaterial({color:'#fff6e6',roughness:.5}));pl.position.set(x+Math.cos(a)*4.7,.08,z+Math.sin(a)*4.7);scene.add(pl)}for(let k=0;k<3;k++){const bo=new M(new THREE.CylinderGeometry(.3,.42,1.9,12),new THREE.MeshStandardMaterial({color:['#3f8f6e','#d98b2b','#3f8f6e'][k],roughness:.4}));bo.position.set(x-1+k,.95,z+(k%2)*.9);scene.add(bo)}})}
+ // 三角旗
+ {const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.Float32BufferAttribute([-.55,0,0,.55,0,0,0,-1.25,0],3));tri.computeVertexNormals();const cs=['#d8322a','#f2b01e','#1f8a6b','#f7ecd4','#ec7295'].map(c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,toneMapped:false,fog:false})),rope=new THREE.MeshBasicMaterial({color:'#8b6a3c',fog:false});
+  for(const[y,z,s,o]of[[10.6,-10,2.3,0],[11.8,-17,2.6,2]]){const at=x=>y-s+s*(x/17)**2;const pts=[];for(let x=-22;x<=22;x+=2)pts.push(V3(x,at(x),z));scene.add(new M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),44,.035,5),rope));for(let i=0;i<28;i++){const x=-21.5+i*1.58,m=new M(tri,cs[(i+o)%5]);m.position.set(x,at(x),z);m.rotation.z=2*s*x/289;scene.add(m);flags.push([m,i*.7+o])}}}
+ const std=(color,o={})=>new THREE.MeshPhysicalMaterial({color,roughness:.3,...o}),brass=std('#e3b04a',{metalness:1,roughness:.26}),jade=std('#19705a',{clearcoat:1,clearcoatRoughness:.08}),cream=std('#fbeecb',{clearcoat:.8});
+ const add=(g,m,p,o={})=>{const x=new M(g,m);if(p)x.position.set(...p);x.castShadow=o.c!==0;x.receiveShadow=true;(o.to||scene).add(x);return x},lathe=(p,s=72)=>new THREE.LatheGeometry(p.map(a=>new THREE.Vector2(...a)),s);
+ // 底座、三隻腳、固定玻璃球的銅圈、上蓋
+ add(lathe([[0,.36],[1.5,.36],[1.62,.34],[1.72,.27],[1.86,.18],[1.92,.1],[1.9,.02],[1.8,0]].reverse()),jade);add(new THREE.TorusGeometry(1.7,.045,10,80),brass,[0,.3,0]).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(1.915,.05,10,80),cream,[0,.1,0]).rotation.x=Math.PI/2;
+ const ringY=CY-1.16,ringR=Math.sqrt(R*R-1.16**2)+.03;add(new THREE.TorusGeometry(ringR,.085,14,90),brass,[0,ringY,0]).rotation.x=Math.PI/2;
+ for(const a of[.09,Math.PI-.09,-Math.PI/2]){const c=new THREE.CatmullRomCurve3([[1.55,.33],[1.72,.9],[1.86,1.8],[1.82,2.8],[ringR+.02,ringY]].map(([r,y])=>V3(r*Math.cos(a),y,r*Math.sin(a))));add(new THREE.TubeGeometry(c,40,.075,12),brass);add(new THREE.SphereGeometry(.16,20,14),brass,[1.55*Math.cos(a),.38,1.55*Math.sin(a)]);add(new THREE.SphereGeometry(.13,20,14),brass,[(ringR+.04)*Math.cos(a),ringY,(ringR+.04)*Math.sin(a)])}
+ const capR=.74,capY=CY+Math.sqrt(R*R-capR*capR);add(lathe([[capR+.09,-.04],[capR+.12,.03],[capR+.08,.1],[.62,.2],[.42,.36],[.2,.45],[0,.47]]),jade,[0,capY,0]);add(new THREE.TorusGeometry(capR+.06,.05,10,60),brass,[0,capY+.02,0]).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.15,24,16),brass,[0,capY+.58,0]);add(new THREE.CylinderGeometry(.06,.1,.16,16),brass,[0,capY+.47,0]);
+ // 出口的銅領、會往下開的門、從底座接上來的風管
+ const hy=holeY(.28),ho=holeOf(.28);add(lathe([[ho+.03,-.2],[ho+.15,-.18],[ho+.2,-.02],[ho+.3,.075],[ho+.24,.1],[ho+.03,.015]]),brass,[0,hy,0]);
+ lidM=new THREE.Group();lidM.position.set(0,hy-.02,-ho);scene.add(lidM);{const g=new THREE.CylinderGeometry(ho,ho,.035,40),d=add(g,brass,[0,0,ho],{to:lidM});d.castShadow=false;const dot=new THREE.CircleGeometry(.03,10),dm=new THREE.MeshBasicMaterial({color:'#4a2f0c'});for(let r=0;r<3;r++)for(let k=0;k<Math.max(1,r*7);k++){const a=k/Math.max(1,r*7)*6.283,m=new M(dot,dm);m.rotation.x=-Math.PI/2;m.position.set(Math.cos(a)*r*.13,.02,ho+Math.sin(a)*r*.13);lidM.add(m)}}
+ add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-.5,.3,-1.35),V3(-.55,1.2,-1.5),V3(-.4,2.2,-1.25),V3(-.12,2.75,-.75),V3(0,2.95,-.5)]),50,.13,14),std('#2b4c44',{roughness:.6}));
+ // 玻璃：先畫背面，再畫球，最後畫正面
+ const gg=new THREE.SphereGeometry(R+.035,72,48),gb=new M(gg,glassMat({side:THREE.BackSide,a:.35,hl:.22,base:.02}));gb.position.y=CY;gb.renderOrder=1;const gf=new M(gg,glassMat({a:.62,hl:.72,base:.015}));gf.position.y=CY;gf.renderOrder=6;scene.add(gb,gf);
+ const tg=new THREE.TubeGeometry(curve,170,.44,22),tb=new M(tg,glassMat({side:THREE.BackSide,a:.4,hl:.25,base:.09}));tb.renderOrder=2;const tf=new M(tg,glassMat({a:.85,hl:.66,base:.07}));tf.renderOrder=5;scene.add(tb,tf);{const e=LUT[140],r=add(new THREE.TorusGeometry(.445,.045,10,40),brass,[e.x,e.y,e.z]);r.lookAt(e.clone().add(TAN[140]))}
+ // 接球的碗
+ {const o=[[.42,0],[.46,.0],[.5,.05],[.8,.13],[1.0,.33],[1.08,.5],[1.05,.53],[1.0,.49],[.93,.36],[.76,.2],[.5,.1],[0,.09]],b=add(lathe(o),std('#f4f0e2',{clearcoat:1,clearcoatRoughness:.06}),BOWL);b.renderOrder=0;add(new THREE.TorusGeometry(1.066,.028,10,72),std('#2a62ad',{clearcoat:1}),[BOWL[0],.515,BOWL[2]]).rotation.x=Math.PI/2}
+ // 桌上的東西：一盤橘子、兩個禮物盒、筷子
+ {const pl=[-3.75,0,-1];add(lathe([[0,.05],[.9,.06],[1.25,.17],[1.28,.2],[1.2,.2],[.9,.12],[0,.11]]),std('#f4f0e2',{clearcoat:1}),pl);const om=std('#f08a1c',{roughness:.52}),lf=std('#2d7a3e',{roughness:.5});for(const[x,y,z,r]of[[-.48,.5,.28,.42],[.44,.5,.34,.43],[0,.5,-.46,.42],[.0,1.12,.06,.41]]){const s=new THREE.SphereGeometry(r,28,20);s.scale(1,.88,1);add(s,om,[pl[0]+x,y,pl[2]+z]);const l=new THREE.SphereGeometry(.16,12,8);l.scale(1.25,.14,.6);add(l,lf,[pl[0]+x+.12,y+r*.88,pl[2]+z]).rotation.set(.2,x*4+1,.25)}
+  const gift=(x,z,w,h,c,rc,ry)=>{const g=new THREE.Group();g.position.set(x,h/2,z);g.rotation.y=ry;scene.add(g);add(rbox(w,h,w,.05),std(c,{roughness:.5}),null,{to:g});const rm=std(rc,{roughness:.35});add(rbox(w*.17,h+.02,w+.02,.01),rm,null,{to:g});add(rbox(w+.02,h+.02,w*.17,.01),rm,null,{to:g});for(const s of[-1,1]){const t=new THREE.TorusGeometry(w*.13,w*.045,8,24);t.scale(1.35,.8,1);add(t,rm,[s*w*.17,h/2+w*.09,0],{to:g}).rotation.z=s*.35}};gift(3.5,-.7,1.7,1.35,'#f3e2b8','#c4261d',.35);gift(4.65,1.05,1.15,.9,'#2a62ad','#f2b01e',-.4);gift(-4.7,-3.7,1.5,1.7,'#1f7d66','#f3e2b8',.2)}
+ // 球
+ const bg=new THREE.SphereGeometry(1,30,20);bg.setAttribute('aCell',new THREE.InstancedBufferAttribute(new Float32Array(PMAX+20),1));sw=K.swarm(bg,ballMat(atlasTex,GRID,true),PMAX+20);sw.mesh.renderOrder=3;
+ slide(K.world);
+ // 開獎時飛到鏡頭前的球（兩半）、紅色底、彩紙
+ HUD=new THREE.Group();K.camera.add(HUD);scene.add(K.camera);dimM=new M(new THREE.PlaneGeometry(60,60),new THREE.MeshBasicMaterial({color:'#a81f17',transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false}));dimM.position.z=-5.7;dimM.renderOrder=20;dimM.visible=false;HUD.add(dimM);
+ {const a=[];for(let i=0;i<=20;i++){const t=i/20*Math.PI/2;a.push([Math.sin(t),Math.cos(t)])}for(let i=20;i>=0;i--){const t=i/20*Math.PI/2;a.push([.93*Math.sin(t),.93*Math.cos(t)])}const g=lathe(a.reverse(),64),m=ballMat(heroTex,1,false);m.fog=false;for(const[k,z]of[['t',0],['b',Math.PI],['l',Math.PI/2],['r',-Math.PI/2]]){const s=new M(g.clone().rotateZ(z),m);s.visible=false;HUD.add(s);shells[k]=s}hero.mat=m}
+ confM=new THREE.InstancedMesh(new THREE.PlaneGeometry(.06,.1),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.4,metalness:.15,fog:false}),130);confM.frustumCulled=false;confM.count=0;confM.renderOrder=21;HUD.add(confM);
+ K.light.target.position.set(0,2.6,0);K.light.position.set(-5,15.6,9);
+ K.onStep(step);K.onFrame(frame);
+ K.pointer({down(){if(D)D.ff=true}});
+}
+/* ═════════ 7. 機器裡放哪些球 ═════════ */
+let D=null,REDO=null,airPw=0,lidK=0,free=[];const visRand=demo?rng(77):cryptoRand,far=x=>(visRand()-.5)*2*x;
+const label=(b,e)=>{b.e=e;numOn(ax,b.slot%GRID*78,Math.floor(b.slot/GRID)*78,78,e.no);atlasTex.needsUpdate=true;b.col=PAL[(e.no-1)%6];sw.mesh.setColorAt(b.i,sw.c.set(b.col));sw.mesh.instanceColor.needsUpdate=true};
+const drop=b=>{free.push(b.slot);K.remove(b)};
+const putBall=(e,pos)=>{const r=GL.r,b=sw.add({shape:'ball',size:[r],scale:r,pos,rot:[far(3),far(3),far(3)],color:PAL[(e.no-1)%6],lin:.35,ang:.6,rest:.45,fric:.2,groups:G_BALL});b.slot=free.pop();label(b,e);return b};
+const sync=()=>{if(!K||D)return;const E=eligible(cur()),phys=S.mode==='phys'&&E.length<=PMAX;let want=E;
+ if(!phys&&E.length>SHOW){const ok=new Map(E.map(e=>[e.key,e])),keep=sw.list.map(b=>ok.get(b.e.key)).filter(Boolean).slice(0,SHOW),k=new Set(keep.map(e=>e.key));want=keep.concat(pick(E.filter(e=>!k.has(e.key)),SHOW-keep.length,visRand)).sort((a,b)=>a.no-b.no)}
+ const r=rFor(want.length),need=new Map(want.map(e=>[e.key,e]));let all=!GL||Math.abs(GL.r-r)>1e-6;
+ if(!all){for(const b of sw.list.slice()){const e=need.get(b.e.key);if(!e||b.out)drop(b);else{if(e.no!==b.e.no)label(b,e);need.delete(e.key)}}all=need.size>8}
+ if(all){for(const b of sw.list.slice())K.remove(b);free=Array.from({length:PMAX+15},(_,i)=>PMAX+14-i);if(!GL||GL.r!==r){if(GL){K.world.removeCollider(GL.wall,true);K.world.removeCollider(GL.lid,true)}GL=globe(K.world,r)}const P=slots(want.length,r);want.forEach((e,i)=>putBall(e,[P[i][0]+far(.01),P[i][1],P[i][2]+far(.01)]))}
+ else{let i=0;for(const e of need.values()){const a=i*2.4;putBall(e,[Math.cos(a)*.7,CY+1.15-i*.02,Math.sin(a)*.7]);i++}}
+ for(const b of sw.list)b.body.wakeUp()};
+
+/* ═════════ 8. 抽一次的流程 ═════════ */
+const mkRec=(e,p,how)=>({id:id(),pid:p.id,key:e.key,name:e.name,no:e.no,t:Date.now(),how,st:'win',hide:1,...(L.sample?{smp:1}:{})});
+const busy=()=>!!D||hero.on;
+const go=kind=>{if(busy())return;const p=cur(),rem=left(p),E=eligible(p);if(!rem){msg('這個獎的名額抽完了，換一個獎再抽。');return}
+ if(!E.length){msg(L.list.length?'能抽的人都抽過了。到「名單」加人，或到「設定」打開「中過還能再中」。':'名單是空的，先到「名單」貼上名字。',{sec:5});return}
+ const phys=S.mode==='phys';if(phys&&!K){msg('這台裝置開不了 3D，不能用純物理。請到「設定」改成公平抽。');return}
+ if(phys&&E.length>PMAX){ask('純物理放不下這麼多人',[`純物理要每個人一顆球，機器最多放 ${PMAX} 顆，現在有 ${E.length} 個人能抽。`],[['改用公平抽',()=>{S.mode='fair';commit();go(kind)},'go'],['先不要抽',null]]);return}
+ const k=kind==='all'?Math.min(rem,E.length):1;if(kind==='all'&&k<rem)msg(`能抽的只剩 ${k} 個人，這次先抽 ${k} 位。`);closeSheet();REDO=null;
+ const op={t:'draw',ids:[]};D={p,k,phys,t:0,ph:'mix',recs:[],q:[],swap:[],op,rel:0,passed:0,landed:0,last:0,ff:false,note:-1};S.ops.push(op);if(S.ops.length>400)S.ops.shift();
+ if(!phys){const W=pick(E,k,RAND);D.recs=W.map(e=>mkRec(e,p,'fair'));S.wins.push(...D.recs);op.ids=D.recs.map(r=>r.id);
+  if(K){const show=W.slice(0,8),used=new Set(show.map(e=>e.key));for(const e of show){let b=sw.list.find(b=>b.e.key===e.key);if(!b){const c=sw.list.filter(b=>!used.has(b.e.key)&&!D.q.includes(b));b=c[Math.floor(visRand()*c.length)];D.swap.push([b,e])}D.q.push(b)}}}
+ save();render();if(!K){setTimeout(()=>{D.ph='show';openShow();showK(1)},500);return}
+ play('puff',.7);beat(true)};
+let stopBeat=null;const beat=on=>{if(stopBeat){stopBeat();stopBeat=null}if(!on)return;stopBeat=music(138,(i,d)=>{const v=D?clamp(.35+D.t*.12,0,.85):.4;if(i%4===0)playAt(d,'drum',i%8?'G2':'C3',v*.75);if(i%2===0)playAt(d,'shake',i%4?v*.7:v*.4);const m=['C5','G4','A4','E5','D5','A4','G4','E4'];if(i%2===0||i%16>11)playAt(d,'mar',m[(i>>1)%8],v*.42)})};
+const setAir=v=>{if(Math.abs(v-airPw)>.06||(v===0&&airPw)){play('wind',v);airPw=v}};
+const pass=b=>{b.out='tube';b.seg=0;b.t=D.t;D.passed++;D.lidT=D.t;play('drum','C2',.85);play('mar','C6',.8);if(D.phys){b.cols[0].setCollisionGroups(G_OUT);b.cols[0].setDensity(8);const r=mkRec(b.e,D.p,'phys');D.recs.push(r);S.wins.push(r);D.op.ids.push(r.id);save();if(D.passed>=D.k)GL.lid.setEnabled(true)}};
+const ROLL=['C6','A5','G5','E5','D5','C5','A4','G4','E4','D4','C4','A3','G3'];
+let vq=0;function step(dt){const all=sw.list;
+ for(const b of all){if(b.body.isSleeping())continue;const v=b.body.linvel(),d=Math.abs(v.x-(b.vx||0))+Math.abs(v.y-(b.vy||0))+Math.abs(v.z-(b.vz||0));b.vx=v.x;b.vy=v.y;b.vz=v.z;if(d>2.6&&K.time-vq>.028){vq=K.time;play('tick',['E6','G6','A6','C7','D7'][b.i%5],clamp(d/9,.15,.9))}
+  if(!b.out&&(b.i+Math.round(K.time*60))%15===0){const c=b.body.translation(),x=c.x,y=c.y-CY,z=c.z;if(!(x*x+y*y+z*z<(R+.05)**2)||(c.y<holeY(GL.r)-.2&&GL.lid.isEnabled())){b.body.setTranslation({x:far(.6),y:CY+1,z:far(.6)},true);b.body.setLinvel({x:0,y:0,z:0},true)}}}
+ if(!D||D.ph==='show'){if(airPw)setAir(0);return}D.t+=dt;
+ if(D.ph==='mix'){const T=D.phys?MIX:2.3,pw=Math.min(1,D.t/.4);wind(AIR,all,pw,dt);setAir(pw);if(D.swap.length&&D.t>.7){for(const[b,e]of D.swap)label(b,e);D.swap=[]}if(D.t>=T){D.ph='out';D.t0=D.t;if(D.phys)GL.lid.setEnabled(false)}return}
+ const t=D.t-D.t0,N=D.phys?D.k:D.q.length;
+ if(D.phys&&D.passed<N){const w=lull(t);wind(AIR,all,w,dt);setAir(w);let b;if(b=firstOut(all,GL.r))pass(b)}
+ else{const w=D.passed<N?.75:Math.max(0,airPw-dt*1.6);wind(AIR,all,w,dt);setAir(w)}
+ if(!D.phys&&D.rel<D.q.length&&(D.rel===0||D.passed>=D.rel||t>D.rel*.8)&&t>=D.rel*.4){const b=D.q[D.rel++];b.out='sink';b.t=D.t;b.cols[0].setCollisionGroups(G_OUT);b.cols[0].setDensity(8);b.body.wakeUp()}
+ for(const b of all){if(!b.out)continue;const c=b.body.translation(),v=b.body.linvel(),a=D.t-b.t;
+  if(b.out==='sink'){const h=Math.hypot(c.x,c.z);b.body.setLinvel({x:v.x*.96-c.x*14*dt,y:v.y-14*dt,z:v.z*.96-c.z*14*dt},true);if(a>2.4&&!b.gh){b.gh=1;b.cols[0].setCollisionGroups(G_GHOST)}if((c.y<holeY(GL.r)-.3&&h<.42)||a>6){if(a>6)b.body.setTranslation({x:0,y:2.4,z:0},true);pass(b)}}
+  else if(b.out==='tube'){const g=guide(b,dt),n=Math.floor(g*12);if(n!==D.note){D.note=n;play('mar',ROLL[clamp(n,0,12)],.55);play('tick','C6',.5)}if(g>.985||a>6||!(c.y>.1)){if(g<=.985)b.body.setTranslation({x:BOWL[0],y:.9,z:BOWL[2]},true);b.out='bowl';b.t=D.t;b.body.setLinearDamping(1.6);b.body.setAngularDamping(2)}}
+  else if(b.out==='bowl'&&!b.in&&a>.16){b.in=1;D.landed++;D.last=D.t;play('drum','A3',.8);play('mar','E4',.5);if(all.filter(x=>x.in).length>8)drop(all.find(x=>x.in))}}
+ if(D.landed>=N&&D.t-D.last>.22){D.ph='show';beat(false);heroStart(all.filter(b=>b.in).pop())}}
+
+/* ═════════ 9. 開獎：球飛到前面、打開、名字拉出來 ═════════ */
+const qA=new THREE.Quaternion,vA=new THREE.Vector3,HD=4.2;
+const heroStart=b=>{K.camera.updateMatrixWorld();const p=K.camera.worldToLocal(b.p1.clone()),q=K.camera.quaternion.clone().invert().multiply(b.q1);Object.assign(hero,{on:1,t:0,p,q,r:GL.r,k:0,close:0,open:0});numOn(heroC.getContext('2d'),0,0,512,b.e.no);heroTex.needsUpdate=true;hero.mat.color.set(b.col);drop(b);D.kind=openShow();for(const k in shells)shells[k].visible=false;hero.pair=hero.port?[shells.t,shells.b]:[shells.l,shells.r];hero.pair.forEach(s=>s.visible=true);play('mar','G4',.4)};
+let P={};const MC=document.createElement('canvas').getContext('2d'),em=s=>{MC.font=`900 100px ${FONT}`;return Math.max(.4,MC.measureText(s).width/100)};
+const isHan=s=>/^\p{Script=Han}+$/u.test(s);
+// 把中獎人放上紙，算出放得下的最大字
+const openShow=(keep)=>{const W=innerWidth,H=innerHeight,port=W<H,recs=D?D.recs:P.recs,p=D?D.p:P.p,batch=recs.length>1;if(!keep)P={recs,p,page:0};hero.port=port;$('show').style.display='block';$('paper').style.visibility='hidden';$('shB').style.visibility='hidden';showBtns();
+ const bh=$('shB').offsetHeight,sab=12+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0);$('shB').style.bottom=Math.max(sab,H*.022)+'px';const av=H-bh-Math.max(sab,H*.022)-10,sr=port?Math.min(W*.46,H*.2):0;
+ const w0=port?W*.88:W*.93,h=batch?(port?av-74:av-H*.07):port?Math.min(H*.57,av-1.15*sr):Math.min(H*.64,av-H*.06),top=batch?(port?62:H*.035):port?Math.max(8,Math.min(.6*sr,(av-h)/2)):(av-h)/2+H*.01;
+ const pt=h*(batch?.13:port?.12:.17),nt=h*(batch?.07:port?.075:.1),bx=port?W*.05:H*.04,ih=h-pt-nt-h*.085;P.h=h;P.cy=top+h/2;P.cx=W/2;P.sr=port?Math.max(sr,W*.44):h*.56;const set=(e,o)=>Object.assign(e.style,o);
+ const title=pName(p);set($('shP'),{top:h*.045+'px',height:pt+'px',lineHeight:pt+'px',fontSize:Math.min(pt*.72,w0*.84/em(title))+'px'});$('shP').textContent=title;set($('shS'),{bottom:h*.045+'px',fontSize:Math.max(13,nt*.62)+'px',lineHeight:nt+'px'});
+ const N=$('shN'),G=$('shG');N.style.display=batch?'none':'flex';G.style.display=batch?'flex':'none';let pw=w0;
+ if(!batch){const n=recs[0].name,m=em(n),len=Array.from(n).length,bw=w0-2*bx;let fs=Math.min(bw/m,ih/1.12),vert=false,wrap=false;if(port&&isHan(n)&&len>=2&&len<=5){const f=Math.min(ih/(len*1.03),bw/1.15);if(f>fs){fs=f;vert=true}}
+  N.className=vert?'v':'';N.textContent=n;set(N,{fontSize:fs+'px',whiteSpace:'nowrap'});if(!vert&&m>5.5){wrap=true;set(N,{whiteSpace:'normal',left:bx+'px',right:bx+'px',width:bw+'px',top:pt+h*.04+'px',height:'auto'});const wd=Math.max(1,...n.split(/[ \p{Script=Han}]+/u).filter(Boolean).map(em));fs=Math.min(ih*.6,bw/2.2,wd<16?bw/wd*.97:1e9);for(let i=0;i<30;i++){N.style.fontSize=fs+'px';if(N.offsetHeight<=ih&&N.scrollWidth<=bw+1)break;fs*=.92}}
+  if(!port)pw=clamp((wrap?bw:fs*m)+3*bx,W*.42,w0);set(N,{left:bx+'px',right:bx+'px',width:'auto',top:pt+h*.03+'px',height:ih+'px'});$('shS').textContent=`${recs[0].no} 號`}
+ else{const bw=pw-2*bx,ems=recs.map(r=>Math.min(6,em(r.name))),mx=Math.max(3,...ems),best=n=>{let o={fs:0,c:1};for(let c=1;c<=(port?3:7);c++){const f=Math.min(ih/Math.ceil(n/c)*.7,bw/c*.86/mx);if(f>o.fs)o={fs:f,c}}return o},min=Math.max(31,port?W*.075:H*.062);let per=recs.length;while(per>1&&best(per).fs<min)per--;const pages=Math.ceil(recs.length/per),b=best(per),list=recs.slice(P.page*per,P.page*per+per);P.pages=pages;
+  set(G,{left:bx+'px',right:bx+'px',top:pt+h*.03+'px',height:ih+'px',flexWrap:'wrap'});const cw=100/Math.min(b.c,list.length)+'%',rh=Math.min(ih/Math.ceil(per/b.c),b.fs*1.9)+'px';G.replaceChildren(...list.map(r=>{const e=h_('button',{textContent:r.name,className:r.st==='away'?'away':'',onclick(){awayAsk(r)}});Object.assign(e.style,{width:cw,height:rh,minHeight:'0'});e.style.fontSize=Math.max(13,Math.min(b.fs,bw/b.c*.9/em(r.name)))+'px';return e}));
+  $('shS').style.fontSize=Math.max(13,Math.min(nt*.62,w0*.045))+'px';$('shS').textContent=(pages>1?`第 ${P.page+1}／${pages} 頁，`:'')+'有人不在？點他的名字就能重抽'}
+ P.w=pw;set($('paper'),{left:W/2-pw/2+'px',top:top+'px',width:pw+'px',height:h+'px'});Object.assign($('shP').style,{left:bx+'px',right:bx+'px',fontSize:Math.min(pt*.72,(pw-2*bx)*.96/em(title))+'px'});showBtns();if(keep)showK(1)};
+const showBtns=()=>{const p=P.p,rem=left(p),nx=nextPrize(),b=P.recs.length>1;$('shGo').textContent=b&&P.page<(P.pages||1)-1?'下一頁':rem>0?`抽下一位（還有 ${rem} 位）`:nx?'收下，換下一個獎':'收下，全部抽完了';$('shAway').style.display=b?'none':''};
+const showK=k=>{const pp=$('paper');pp.style.visibility=k>0?'visible':'hidden';const c=(1-k)*50;pp.style.clipPath=k>=1?'none':hero.port?`inset(${c}% 0)`:`inset(0 ${c}%)`;const s=.72+.28*Math.min(1,k);$('shN').style.transform=$('shG').style.transform=`scale(${s})`;if(k>=1&&!P.done){P.done=1;P.at=performance.now();$('shB').style.visibility='visible';for(const r of P.recs)delete r.hide;save();D=null;render()}};
+const closeShow=then=>{if(!P.recs)return;$('show').style.display='none';P={};if(K){hero.close=1;hero.then=then}else then&&then()};
+const showGo=()=>{if(!P.done||performance.now()-P.at<350)return;if(P.recs.length>1&&P.page<P.pages-1){P.page++;openShow(true);$('shB').style.visibility='visible';return}const p=P.p,rem=left(p),nx=nextPrize();sTap();closeShow(()=>{if(rem>0)go('one');else if(nx){S.cur=nx.id;commit()}else openSheet('res')})};
+const away=r=>{r.st='away';S.ops.push({t:'away',id:r.id});REDO=null;S.cur=r.pid;commit();if(!eligible(cur()).length){msg(`已記下「${r.name}」不在，但是沒有人可以補抽了。`,{sec:5});return}go('one')};
+const awayAsk=r=>{if(r.st!=='win')return;ask(`${r.name} 不在嗎？`,['他的這個獎會取消，馬上重抽一位。之後的獎也不會再抽到他。'],[['不在，重抽一位',()=>{closeSheet();if(P.recs)closeShow(()=>away(r));else away(r)},'go'],['沒事，他在',null]])};
+const undo=()=>{if(busy()&&!P.done)return;const op=S.ops.pop();if(!op){msg('沒有可以復原的了。');return}let s;if(op.t==='draw'){const rm=S.wins.filter(w=>op.ids.includes(w.id));S.wins=S.wins.filter(w=>!op.ids.includes(w.id));if(rm[0]&&prize(rm[0].pid))S.cur=rm[0].pid;s=rm.length>1?`已拿掉剛剛一次抽出的 ${rm.length} 位。`:rm.length?`已拿掉「${rm[0].name}」，他又可以被抽了。`:'已復原。';REDO=()=>{S.wins.push(...rm);S.ops.push(op)}}else{const w=S.wins.find(x=>x.id===op.id);if(w){w.st='win';S.cur=w.pid;s=`「${w.name}」恢復中獎。`;REDO=()=>{w.st='away';S.ops.push(op)}}else s='已復原。'}
+ play('mar','E5',.6);playAt(.11,'mar','C5',.6);commit();msg(s,{act:'按錯了，救回來',fn(){if(REDO){REDO();REDO=null;commit()}},sec:8})};
+
+const boom=()=>{const q=rng(P.recs?P.recs[0].no*31+7:3),W=1.05*innerWidth/innerHeight;conf=Array.from({length:130},(_,i)=>{const a=q()*6.283,s=(.5+q()*1.5);return{x:0,y:.05,z:-3.9-q()*.9,vx:Math.cos(a)*s*Math.max(.7,W*1.25),vy:Math.sin(a)*s*1.15+.9,a:q()*6,b:q()*6,wa:q()*14-7,wb:q()*12-6}});const c=new THREE.Color,cs=['#ffc436','#fff1cf','#ec7295','#1f8a6b','#ffc436','#7db3c2'];conf.forEach((_,i)=>confM.setColorAt(i,c.set(cs[i%6])));confM.instanceColor.needsUpdate=true;confM.count=130};
+const mA=new THREE.Matrix4,eA=new THREE.Euler,s1=new THREE.Vector3(1,1,1),back=k=>{const c=1.4;return 1+(c+1)*(k-1)**3+c*(k-1)**2};
+// 螢幕像素 → 鏡頭前 HD 距離的位置
+const toHud=(x,y,o)=>{const u=2*HD*Math.tan(K.camera.fov*Math.PI/360)/K.H;return o.set((x+cam.ox-K.W/2)*u,-(y+cam.oy-K.H/2)*u,-HD)};
+const uiA=a=>{const e=$('ui');e.style.opacity=a;e.style.visibility=a>.02?'visible':'hidden'};
+const heroFrame=dt=>{const h=hero;if(!h.on)return;h.t+=dt;const u=2*HD*Math.tan(K.camera.fov*Math.PI/360)/K.H;
+ if(h.close){h.c=(h.c||0)+dt/.22;const c=clamp(1-h.c);uiA(1-c);dimM.material.opacity=.93*c;for(const s of h.pair)s.scale.setScalar(Math.max(.001,h.R*c));if(c<=0){h.on=0;h.c=0;dimM.visible=false;confM.count=0;conf=[];h.pair.forEach(s=>s.visible=false);for(const b of sw.list.slice())if(b.out)drop(b);sync();render();const f=h.then;h.then=null;f&&f()}return}
+ const F=.62,W=F+.3,fly=clamp(h.t/F),e=fly<.5?4*fly**3:1-(-2*fly+2)**3/2,R1=P.sr*u;h.R=R1;dimM.visible=true;uiA(1-clamp(h.t/.3));dimM.material.opacity=.93*clamp(h.t/.5);toHud(P.cx,P.cy,vA);const k=clamp((h.t-W)/.42);if(h.t>W&&!h.open){h.open=1;sWin(left(P.p)===0&&P.p.qty<=1);boom()}
+ const g=k>0?back(k):0,sh=h.t>F&&k===0?Math.sin(h.t*70)*.05:0,d=[(hero.port?0:P.w/2)*g*u,(hero.port?P.h/2:0)*g*u];qA.setFromEuler(eA.set(0,0,sh));if(fly<1)qA.copy(h.q).slerp(new THREE.Quaternion,e);
+ h.pair.forEach((s,i)=>{const n=i?1:-1;s.position.lerpVectors(h.p,vA,e);s.position.x+=d[0]*n;s.position.y-=d[1]*n;s.quaternion.copy(qA);s.scale.setScalar(h.r+(R1-h.r)*e)});
+ if(!P.done&&k>0)showK(clamp(g,0,1)*(k>=1?1:.999))};
+let camReady=false;function frame(dt,t){const dd=dt*K.timeScale;
+ K.timeScale=D?(D.ff?3:S.fast?1.8:1):1;
+ // 鏡頭：平常看整台；球進滑管就靠近看下面
+ const port=K.H>K.W,tube=D&&D.ph!=='mix'&&D.passed>0,mixing=D&&!tube&&document.body.className==='wide';const g=tube?{h:5.9,w:4.6,y:1.95,x:.2,z:.9}:mixing?{h:8.3,w:5,y:3.7,x:0,z:.4}:{h:9.1,w:5.3,y:3.22,x:0,z:.5};const f=camReady?1-Math.exp(-dd*(tube?3.6:3)):1;for(const k in g)cam[k]+=(g[k]-cam[k])*f;
+ const pp=Math.min(FR.h/cam.h,FR.w/cam.w),ox=K.W/2-(FR.x+FR.w/2),oy=K.H/2-(FR.y+FR.h/2);cam.ppu=pp;cam.ox+=(ox-cam.ox)*(camReady?1-Math.exp(-dt*7):1);cam.oy+=(oy-cam.oy)*(camReady?1-Math.exp(-dt*7):1);camReady=true;
+ const dist=K.H/pp/2/Math.tan(K.camera.fov*Math.PI/360),el=.17;K.camera.position.set(cam.x,cam.y+Math.sin(el)*dist,cam.z+Math.cos(el)*dist);K.camera.lookAt(cam.x,cam.y,cam.z);K.camera.setViewOffset(K.W,K.H,cam.ox,cam.oy,K.W,K.H);K.camera.updateMatrixWorld();K.scene.fog.near=dist+6;K.scene.fog.far=dist+48;
+ const op=D&&(D.phys?(D.ph==='out'&&D.passed<D.k):D.lidT!==undefined&&D.t-D.lidT<.3||D.ph==='out'&&sw.list.some(b=>b.out==='sink'&&b.p1.y<holeY(GL.r)+.55))?1:0;lidK+=(op-lidK)*(1-Math.exp(-dd*16));lidM.rotation.x=lidK*1.45;
+ for(const[m,o]of flags)m.rotation.x=Math.sin(t*1.3+o)*.16+(airPw?Math.sin(t*5+o)*.1:0);
+ const at=sw.mesh.geometry.attributes.aCell;for(const b of sw.list)at.array[b.i]=b.slot;at.needsUpdate=true;
+ heroFrame(dd);if(conf.length){conf.forEach((c,i)=>{c.vx*=1-dd*1.5;c.vy+=(-1.3-c.vy*1.5)*dd;c.x+=c.vx*dd;c.y+=c.vy*dd;c.a+=c.wa*dd;c.b+=c.wb*dd;mA.compose(vA.set(c.x,c.y,c.z),qA.setFromEuler(eA.set(c.a,c.b,0)),s1);confM.setMatrixAt(i,mA)});confM.instanceMatrix.needsUpdate=true}
+ if(demo)demoTick(dt)}
+/* ═════════ 10. 按鈕、面板 ═════════ */
+const $=i=>document.getElementById(i),h_=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!==null&&x!==undefined));return e};
+let mT=0;function msg(s,o={}){const m=$('msg');m.replaceChildren(h_('span',{textContent:s}));if(o.act)m.append(h_('button',{textContent:o.act,onclick(){m.style.display='none';o.fn()}}));m.style.display='flex';const up=sheet?84:!P.recs&&document.body.className==='port'?innerHeight-$('fair').getBoundingClientRect().top+6:0;m.style.bottom=P.recs&&!sheet?'auto':up?up+'px':'';m.style.top=P.recs&&!sheet?'12px':'auto';clearTimeout(mT);mT=setTimeout(()=>{m.style.display='none'},(o.sec||4)*1000)}
+function ask(t,lines,bs){const a=$('ask'),d=h_('div',{},h_('h2',{textContent:t}),...lines.map(l=>h_('p',{textContent:l})),h_('div',{className:'bs'},...bs.map(([s,f,c])=>h_('button',{className:'b '+(c||''),textContent:s,onclick(){a.style.display='none';f&&f()}}))));a.replaceChildren(d);a.style.display='flex';a.onclick=e=>{if(e.target===a)a.style.display='none'}}
+const commit=()=>{reparse();save();render();if(sheet)drawSheet();sync()};
+const FAIR=()=>demo?['示範用固定的亂數，每次都一樣。正式抽獎會用加密等級的亂數先選人。','']:S.mode==='phys'?['純物理：沒有先選人。哪顆球先掉進出口，就是誰。','怎麼抽的？']:['先用加密等級的亂數公平選出中獎人，再讓那顆球滾出來。','怎麼保證公平？'];
+function render(){const p=cur(),i=S.prizes.indexOf(p),rem=left(p),shown=p.qty-winsOf(p).length,w=winsOf(p),E=eligible(p),nx=nextPrize(),n=pName(p),m=n.match(/^(\S{1,6})[ 　]+(.+)$/);
+ const wd=document.body.className==='wide';$('pName').replaceChildren(...(m?[h_('span',{textContent:m[1],style:'color:#ffd978;'+(wd?'display:block;font-size:1.55rem;margin-bottom:.15rem':'font-size:.72em;margin-right:.45em')}),m[2]]:[n]));$('pName').style.fontSize=wd?clamp(20/em(m?m[2]:n),1.7,3.1)+'rem':Array.from(n).length>18?'1.3rem':'';$('pLeft').textContent=shown>0?`名額 ${p.qty} 位，還有 ${shown} 位`:`${p.qty} 位都抽出來了`;$('pPrev').disabled=i===0;$('pNext').disabled=i===S.prizes.length-1;
+ $('strips').replaceChildren(...S.prizes.map(q=>h_('button',{className:'st'+(q===p?' on':'')+(winsOf(q).length<q.qty?'':' done'),onclick(){sTap();choose(q)},ariaLabel:pName(q)},h_('i',{textContent:pName(q),style:Array.from(pName(q)).length>15?'font-size:.92rem':''}),h_('u',{textContent:q.qty+' 位'}))));const on=$('strips').querySelector('.on');if(on)$('strips').scrollLeft=on.offsetLeft-$('strips').clientWidth/2+on.offsetWidth/2;
+ $('wonH').textContent='得獎的人';$('wonC').textContent=`${w.length}／${p.qty}`;const L1=$('wonL');if(w.length){L1.replaceChildren(...w.slice().reverse().map(x=>h_('div',{textContent:x.name})));if(document.body.className!=='port'){const c=w.length<=7?1:w.length<=20?2:3;L1.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;L1.style.fontSize=(w.length<=4?2.5:w.length<=7?2:c===2?1.55:1.15)+'rem'}else L1.style.fontSize=''}else{L1.style.fontSize='';L1.style.gridTemplateColumns='';L1.replaceChildren(h_('p',{textContent:busy()?'正在抽…':L.sample?(document.body.className==='port'?'範例名單，先抽抽看':'現在是範例名單，先按「抽一位」玩玩看。要用自己的名單，按「名單」貼上去。'):L.list.length?'還沒抽。按「抽一位」開始。':'名單是空的，先按「名單」貼上名字。'}))}
+ const b=$('bOne'),a=$('bAll'),bz=busy();b.textContent=bz?'加快':rem?'抽一位':nx?'換下一個獎':'全部抽完了，看結果';a.style.display=shown>1?'':'none';b.style.gridColumn=shown>1?'':'span 2';a.textContent=`剩下 ${shown} 位一次抽完`;a.disabled=bz;$('bAway').parentNode.style.display=S.ops.length?'':'none';const last=lastWin();$('bAway').disabled=bz||!last;$('bUndo').disabled=bz;
+ $('tl').textContent=L.sample?`範例 ${L.list.length} 人`:`${L.list.length} 人`;$('tp').textContent=`${S.prizes.length} 種`;$('tr').textContent=`${allWins().length} 位中獎`;$('ts').textContent=S.mode==='phys'?'純物理':'公平抽';
+ const[f,u]=FAIR(),some=!demo&&S.mode!=='phys'&&E.length>SHOW?`機器裡放 ${SHOW} 顆，${E.length} 人機會都一樣。`:'';$('fair').replaceChildren(some?some+f:f,' ',u?h_('u',{textContent:u}):'');layout()}
+const lastWin=()=>{const o=S.ops[S.ops.length-1];if(!o||o.t!=='draw'||!o.ids.length)return null;return S.wins.find(w=>w.id===o.ids[o.ids.length-1]&&w.st==='win'&&!w.hide)||null};
+const choose=q=>{if(busy()){msg('等這顆球打開再換。',{sec:2});return}S.cur=q.id;save();render();sync()};
+let lastW=0;function layout(){const W=innerWidth,H=innerHeight,typing=/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''),c=typing&&W===lastW?document.body.className:W<H?'port':H<520?'short':W/H>=1.55?'wide':'mid';lastW=W;document.body.className=c;if(!typing)document.documentElement.style.fontSize=(c==='port'?clamp(Math.min(W/390*16,H/760*16),14,26):c==='short'?14:clamp(Math.min(H/720*16,W/(c==='wide'?1280:1060)*16),13,40)).toFixed(2)+'px';
+ const r=e=>$(e).getBoundingClientRect(),ct=r('ctl');if(c==='port'){$('won').style.bottom=H-ct.top+10+'px';$('fair').style.bottom=H-r('won').top+2+'px';const t=r('banner').bottom+4,b=r('fair').top;FR={x:0,y:t,w:W,h:Math.max(120,b-t)}}else{$('won').style.bottom='auto';$('won').style.maxHeight=ct.top-14-r('won').top+'px';$('fair').style.bottom='';FR=c==='wide'?{x:r('banner').right,y:0,w:ct.left-r('banner').right,h:H}:{x:20,y:r('banner').bottom-10,w:ct.left-20,h:Math.min(H,r('fair').top+(c==='short'?10:4))-r('banner').bottom+10}}}
+/* 抽屜：名單、獎項、結果、設定 */
+let sheet=null,typT=0;function openSheet(t){if(busy()){msg('等這顆球打開再改。',{sec:2});return}sheet=t;$('sheet').style.display='flex';drawSheet();$('shBody').scrollTop=0}
+function closeSheet(){if(!sheet)return;if(typT){clearTimeout(typT);typT=0;commit()}sheet=null;$('sheet').style.display='none';document.activeElement&&document.activeElement.blur();render()}
+const seg=(...bs)=>h_('div',{className:'seg'},...bs.map(([s,on,f,sm])=>h_('button',{className:on?'on':'',onclick(){sTap();f()}},s,sm?h_('small',{textContent:sm}):null)));
+const pTag=(s,c)=>h_('p',{textContent:s,className:c||''}),H2=s=>h_('h2',{textContent:s});
+function drawSheet(){for(const b of $('shT').children)b.className=b.dataset.p===sheet?'on':'';const B=$('shBody'),y=B.scrollTop;
+ if(sheet==='list'){if(!$('tList')){const ta=h_('textarea',{id:'tList',value:S.raw,placeholder:'王小明\n陳美玲\n林志強\n…',spellcheck:false,autocomplete:'off',oninput(){clearTimeout(typT);typT=setTimeout(()=>{typT=0;S.raw=ta.value;S.col=null;commit()},280)}});ta.setAttribute('autocapitalize','off');
+   B.replaceChildren(H2('把名單貼進來'),pTag('一行一個名字。用逗號、頓號隔開，或從 Excel 整欄複製過來也可以。'),ta,h_('div',{className:'seg',style:'margin-top:.6rem'},h_('button',{textContent:'從剪貼簿貼上',async onclick(){sTap();try{const t=await navigator.clipboard.readText();if(!t.trim()){msg('剪貼簿是空的，先去複製名單。');return}ta.value=(ta.value.trim()?ta.value.trimEnd()+'\n':'')+t;S.raw=ta.value;S.col=null;commit()}catch(e){ta.focus();msg('這台裝置不讓按鈕幫你貼。請在框框裡長按，選「貼上」。',{sec:5})}}}),h_('button',{textContent:'清空名單',onclick(){if(!S.raw)return;sTap();const o=S.raw,c=S.col;S.raw=ta.value='';S.col=null;commit();msg('名單清空了。',{act:'救回來',fn(){S.raw=o;S.col=c;if($('tList'))$('tList').value=o;commit()},sec:8})}})),h_('div',{id:'lInfo'}))}
+  const I=[],n=L.note;if(L.sample)I.push(pTag(`先用 ${L.list.length} 個範例名字試玩`,'big'),pTag('貼上你的名單以後，範例名字和試玩的結果會自動清掉。'));else{I.push(pTag(`認得 ${L.list.length} 個人`,'big'));if(!L.list.length)I.push(pTag('框框裡找不到名字，一行打一個名字就可以。','bad'));if(L.cols&&L.cols.list.length>1)I.push(pTag(`這是從 Excel 貼來的，有 ${L.cols.list.length} 欄。哪一欄是名字？`,'note'),seg(...L.cols.list.map(c=>[c.ex||'（空白）',L.cols.use===c.c,()=>{S.col=c.c;commit()},`第 ${c.c+1} 欄`]),['每一格都是人',L.cols.use==='all',()=>{S.col='all';commit()},'全部都算']));
+   if(L.dups.length){const d=L.dups.slice(0,4).map(([x,c])=>`${x}（${c} 次）`).join('、');I.push(pTag(`有 ${L.dups.length} 個名字重複：${d}${L.dups.length>4?'…':''}。是同名的不同人，還是不小心貼了兩次？`,'note'),seg(['都算',S.dup==='all',()=>{S.dup='all';commit()},'每一個都有機會'],['只算一次',S.dup!=='all',()=>{S.dup='once';commit()},'多的不要']))}
+   if(n.head)I.push(pTag(`第一格「${n.head}」是標題，沒有算進去。`,'note'));if(n.num)I.push(pTag(`有 ${n.num} 行開頭是編號，已經幫你拿掉。`,'note'));if(n.cut)I.push(pTag(`有 ${n.cut} 個名字超過 ${MAXL} 個字，只留前面 ${MAXL} 個字。請看看是不是少了換行。`,'note'));if(n.over)I.push(pTag(`最多放 ${MAXN} 個人，後面的沒有放進去。請分成兩批抽。`,'bad'));if(!canSave)I.push(pTag('這個瀏覽器不讓網頁存檔，關掉以後名單會不見。','note'))}
+  $('lInfo').replaceChildren(...I)}
+ else if(sheet==='prize'){const rows=S.prizes.map((p,i)=>{const got=S.wins.filter(w=>w.pid===p.id&&w.st==='win').length,bad=h_('p',{className:'bad'});bad.style.display='none';const say=s=>{bad.textContent=s;bad.style.display=s?'':'none'};
+   const nm=h_('input',{value:p.name,placeholder:'獎名，例如：參獎 氣炸鍋',maxLength:60,ariaLabel:'獎名',oninput(){p.name=nm.value;save();render()},onchange(){say(nm.value.trim()?'':'獎名還沒填，先叫它「'+pName(p)+'」。')}});
+   const q=h_('input',{className:'q',value:p.qty,inputMode:'numeric',ariaLabel:'名額',maxLength:6,oninput(){const s=q.value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),v=/^\d+$/.test(s)?+s:NaN;if(!okQty(v)){say(`名額請填 1 到 ${QMAX} 的整數。現在先用 ${p.qty}。`);return}if(v<got){say(`已經抽出 ${got} 位，名額不能比 ${got} 少。`);return}say('');p.qty=v;save();render()},onblur(){q.value=p.qty}});
+   const st=d=>{const v=p.qty+d;if(v<1||v>QMAX){say(`名額要在 1 到 ${QMAX} 之間。不要這個獎的話，按右上角的 ✕。`);return}if(v<got){say(`已經抽出 ${got} 位，名額不能比 ${got} 少。`);return}say('');p.qty=q.value=v;save();render()},mv=d=>{const j=i+d;if(j<0||j>=S.prizes.length)return;[S.prizes[i],S.prizes[j]]=[S.prizes[j],S.prizes[i]];commit()};
+   const del=()=>{const f=()=>{S.prizes=S.prizes.filter(x=>x!==p);S.wins=S.wins.filter(w=>w.pid!==p.id);const ids=new Set(S.wins.map(w=>w.id));S.ops=S.ops.filter(o=>o.t==='away'?ids.has(o.id):o.ids.every(x=>ids.has(x)));REDO=null;if(!prize(S.cur))S.cur=S.prizes[Math.min(i,S.prizes.length-1)].id;commit()};if(S.prizes.length<2){say('至少要留一個獎。可以直接改名字和名額。');return}const has=S.wins.filter(w=>w.pid===p.id).length;has?ask(`刪掉「${pName(p)}」？`,[`這個獎已經有 ${has} 筆抽獎紀錄，會一起刪掉，救不回來。`],[['刪掉',f,'warn'],['留著',null]]):f()};
+   const ib=(s,l,f,dis)=>h_('button',{className:'ib',textContent:s,ariaLabel:l,disabled:!!dis,onclick(){sTap();f()}});
+   return h_('div',{className:'pr'},h_('div',{className:'l'},nm,ib('✕','刪掉這個獎',del)),h_('div',{className:'l'},ib('−','名額減一',()=>st(-1)),q,ib('＋','名額加一',()=>st(1)),h_('span',{textContent:got?`位，抽出 ${got}`:'位'}),h_('span',{className:'sp'}),ib('↑','往前移',()=>mv(-1),i===0),ib('↓','往後移',()=>mv(1),i===S.prizes.length-1)),bad)});
+  B.replaceChildren(H2('獎項'),pTag('從小獎排到大獎，會照這個順序抽。獎名中間空一格，前面是第幾獎，後面是獎品。'),...rows,h_('div',{className:'seg',style:'margin-top:1rem'},h_('button',{id:'pAdd',textContent:'＋ 加一個獎',onclick(){sTap();if(S.prizes.length>=60){msg('最多 60 個獎。');return}S.prizes.push({id:id(),name:'',qty:1});commit();const x=$('shBody').querySelectorAll('.pr');const l=x[x.length-1].querySelector('input');l.scrollIntoView({block:'center'});if(!demo)l.focus()}})))}
+ else if(sheet==='res'){const o=[],aw=allWins().length;o.push(H2(aw?`已經抽出 ${aw} 位`:'還沒有人中獎'));if(L.sample&&aw)o.push(pTag('這是用範例名單試玩的結果。','note'));if(aw)o.push(h_('div',{className:'seg'},h_('button',{textContent:'複製結果',onclick:copy},h_('small',{textContent:'貼到群組'})),h_('button',{textContent:'下載 CSV',onclick:dl},h_('small',{textContent:'用 Excel 打開'}))),h_('div',{id:'copyAt'}));else o.push(pTag('抽完以後，名字會照獎項排在這裡，可以複製或下載。'));
+  for(const p of S.prizes){const w=S.wins.filter(x=>x.pid===p.id&&!x.hide);if(!w.length)continue;o.push(H2(`${pName(p)}（${winsOf(p).length}／${p.qty}）`));for(const x of w)o.push(h_('div',{className:'rs'+(x.st==='away'?' away':'')},h_('b',{textContent:x.name}),h_('span',{textContent:x.st==='away'?'人不在':x.no+' 號'}),x.st==='win'?h_('button',{textContent:'人不在',onclick(){awayAsk(x)}}):h_('button',{textContent:'他回來了',onclick(){S.wins=S.wins.filter(z=>z!==x);S.ops=S.ops.filter(z=>z.id!==x.id&&!(z.t==='draw'&&z.ids.includes(x.id)));REDO=null;commit();msg(`「${x.name}」放回名單，之後可以再抽到他。`)}})))}
+  o.push(h_('div',{className:'seg',style:'margin-top:1.6rem'},h_('button',{textContent:'復原上一個',disabled:!S.ops.length,onclick:undo}),h_('button',{id:'reset',textContent:'全部重來',onclick:resetAsk})));B.replaceChildren(...o)}
+ else{B.replaceChildren(H2('怎麼抽'),seg(['公平抽',S.mode!=='phys',()=>{S.mode='fair';commit()},'建議用這個'],['純物理',S.mode==='phys',()=>{const n=eligible(cur()).length;if(n>PMAX){msg(`純物理每個人要一顆球，最多 ${PMAX} 人。現在有 ${n} 人，請用公平抽。`,{sec:6});return}S.mode='phys';commit()},`最多 ${PMAX} 人`]),
+   pTag('公平抽：按下去的那一刻，先用瀏覽器加密等級的亂數（crypto.getRandomValues）從能抽的人裡選出中獎人，每個人機會一樣。除不盡會讓前面的人多一點機會，所以那種數字會丟掉重選。選好以後，那個人的球會變重、不吃風，也只有它穿得過出口的門，所以滾出來的一定是它。'),
+   pTag('純物理：沒有先選人。先吹 5 秒攪勻再開門，哪顆球先掉進出口就是誰。我們用程式連跑 3000 次（10 顆球），看不出哪顆特別容易中；只攪 1 秒的話就會偏心，所以攪勻的時間不能省。 重要的大獎，還是建議用公平抽。'),
+   H2('球比人少，公平嗎？'),pTag(`公平。機器放得下 ${SHOW} 顆球，名單超過 ${SHOW} 人時，畫面上只看得到一部分的號碼。中獎人是從全部的人裡選的，跟畫面上有沒有他的球沒有關係。選到的人如果不在機器裡，開始吹風時會把一顆球換成他的號碼。一次抽超過 8 位時，畫面只滾出 8 顆，名字會全部列出來。`),
+   H2('中過的人還能再中嗎？'),seg(['不能再中',!S.again,()=>{S.again=false;commit()}],['可以再中',S.again,()=>{S.again=true;commit()},'同一個獎不會重複拿']),H2('抽獎動畫'),seg(['完整',!S.fast,()=>{S.fast=false;commit()},'一次約 7 秒'],['快一點',S.fast,()=>{S.fast=true;commit()},'一次約 4 秒']),pTag('抽的時候點一下畫面，也會加快。'),
+   H2('接投影機'),pTag('電腦按空白鍵或 Enter 就能抽，按左右鍵換獎。簡報筆的下一頁也可以。'),document.fullscreenEnabled?seg([document.fullscreenElement?'離開全螢幕':'全螢幕',false,()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>msg('這台裝置開不了全螢幕。'));closeSheet()}]):null,
+   H2('資料放在哪裡'),pTag(canSave?'名單和結果只存在這台裝置的這個瀏覽器，不會傳到別的地方。手機和電腦不會互相同步，請固定用同一台抽。':'這個瀏覽器不讓網頁存檔，關掉就會不見。抽完請馬上下載結果。'),h_('div',{className:'seg',style:'margin-top:1.2rem'},h_('button',{textContent:'全部重來',onclick:resetAsk})))}
+ B.scrollTop=y}
+function resetAsk(){const n=S.wins.length;ask('要全部重來嗎？',[n?`已經有 ${n} 筆抽獎紀錄，清掉就救不回來。`:'現在還沒有抽獎紀錄。','想留底的話，先到「結果」下載 CSV。'],[['只清掉抽獎結果',()=>{S.wins=[];S.ops=[];REDO=null;S.cur=S.prizes[0].id;commit();msg('結果清掉了，名單和獎項還在。')},'warn'],['連名單和獎項都清掉',()=>{S=fresh();REDO=null;const t=$('tList');if(t)t.value='';commit();msg('全部清掉，回到一開始的樣子。')},'warn'],['不要，回去',null]])}
+async function copy(){sTap();const t=plain();try{await navigator.clipboard.writeText(t);msg('複製好了，可以貼到群組。')}catch(e){const a=h_('textarea',{id:'copyBox',value:t,readOnly:true});$('copyAt').replaceChildren(a);a.focus();a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}msg(ok?'複製好了，可以貼到群組。':'這台裝置不讓按鈕複製。字已經選好，請長按選「複製」。',{sec:5})}}
+function dl(){sTap();const d=when(Date.now()).replace(/[/:]/g,'').replace(' ','_').slice(0,13),a=h_('a',{href:URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),download:`抽獎結果_${d}.csv`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);msg('已下載，用 Excel 打開就能看。')}
+const main=()=>{if(D){D.ff=true;return}if(hero.on)return;const p=cur();if(left(p)>0)go('one');else{sTap();const n=nextPrize();if(n){S.cur=n.id;commit()}else openSheet('res')}};
+$('bOne').onclick=main;$('bAll').onclick=()=>go('all');$('bUndo').onclick=undo;$('bAway').onclick=()=>{const w=lastWin();w&&awayAsk(w)};$('pPrev').onclick=()=>{sTap();choose(S.prizes[S.prizes.indexOf(cur())-1])};$('pNext').onclick=()=>{sTap();choose(S.prizes[S.prizes.indexOf(cur())+1])};$('fair').onclick=()=>openSheet('set');
+for(const b of $('tabs').children)b.onclick=()=>{sTap();openSheet(b.dataset.p)};for(const b of $('shT').children)b.onclick=()=>{sTap();if(typT){clearTimeout(typT);typT=0;commit()}sheet=b.dataset.p;$('shBody').replaceChildren();drawSheet();$('shBody').scrollTop=0};$('shOk').onclick=()=>{sTap();closeSheet()};
+$('shGo').onclick=showGo;$('shAway').onclick=()=>{if(P.done)awayAsk(P.recs[0])};$('shEndB').onclick=()=>{if(P.done){sTap();closeShow()}};$('show').onclick=()=>{if(D)D.ff=true};
+// 長按選單和連點兩下選字要留給輸入框（kit 會擋掉，貼上會失效）
+for(const n of['contextmenu','dblclick'])$('sheet').addEventListener(n,e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName,k=e.key,asking=$('ask').style.display==='flex';if(k==='Escape'){if(asking)$('ask').style.display='none';else if(sheet)closeSheet();else if(P.done)closeShow();return}if(t==='INPUT'||t==='TEXTAREA'||asking||sheet)return;if(k===' '||k==='Enter'||k==='PageDown'){if(t==='BUTTON'&&k!=='PageDown'&&!P.recs)return;e.preventDefault();P.recs?showGo():main()}else if((k==='ArrowLeft'||k==='ArrowRight')&&!P.recs&&!busy()){const q=S.prizes[S.prizes.indexOf(cur())+(k==='ArrowLeft'?-1:1)];q&&choose(q)}});
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!sheet)b.blur()});
+addEventListener('resize',()=>{render();if(P.done){openShow(true);$('shB').style.visibility='visible';if(K&&hero.on){hero.pair.forEach(s=>s.visible=false);hero.pair=hero.port?[shells.t,shells.b]:[shells.l,shells.r];hero.pair.forEach(s=>s.visible=true)}}});
+let wl=null;const awake=()=>{if(!demo&&!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l;l.onrelease=()=>{wl=null}}).catch(()=>{})};addEventListener('pointerup',awake);
+
+/* ═════════ 11. 示範（?demo=1）：用真的按鈕自己操作 ═════════ */
+let dW=0,dI=null;const DL='姓名\n1. 陳冠宇\n2. 林佳穎\n3. 黃柏翰\n\n張雅筑、李宗翰，王思涵,吳承恩\n劉怡君\n蔡孟哲\n楊子萱\n許家豪、鄭雅文、謝志偉、郭欣怡\n洪俊傑\n邱品妤\n曾國豪、廖婉婷、賴建宏、徐淑芬、周書豪\n葉佩珊\n林佳穎\n蘇信宏\n莊雅惠、呂彥廷、江宜蓁、何明哲\n羅詩涵\n高振宇、蕭美玲、潘冠廷、簡筱涵、朱立翔\n鍾心怡、彭文傑、游靜怡、詹益銘\n胡庭瑜、施政宏、沈玉婷、余家瑋\n趙婉如、盧志明、梁曉雯、顏志豪、柯宛真\n翁啟文、魏嘉玲、孫柏睿、戴佳蓉';
+const tap=e=>{if(!e)return;const r=e.getBoundingClientRect(),g=$('ring');g.style.left=r.left+r.width/2+'px';g.style.top=r.top+r.height/2+'px';g.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:1,transform:'scale(.85)',offset:.6},{opacity:0,transform:'scale(1.25)'}],{duration:620})};
+const press=function*(e){tap(e);yield .3;e&&e.click()};const tabBtn=p=>[...$('tabs').children].find(b=>b.dataset.p===p),segBtn=s=>[...$('shBody').querySelectorAll('.seg button')].find(b=>b.textContent.startsWith(s));
+function*script(){yield 1;yield*press(tabBtn('list'));yield .5;const ta=$('tList'),ls=DL.split('\n');for(let i=1;i<=ls.length;i+=1){ta.value=ls.slice(0,i).join('\n');ta.scrollTop=1e5;yield .03}ta.dispatchEvent(new Event('input'));yield .4;const sg=segBtn('只算一次');sg&&sg.scrollIntoView({block:'center'});yield 1;yield*press(sg);yield .7;yield*press($('shOk'));yield .5;
+ yield*press($('pNext'));yield .5;yield*press($('bOne'));yield()=>P.done;yield 1.3;yield*press($('shAway'));yield .7;yield*press($('ask').querySelector('.go'));yield()=>!!D;yield .8;yield*press($('bOne'));yield()=>P.done;yield 1.2;yield*press($('shEndB'));yield .5;yield*press($('pPrev'));yield .4;yield*press($('bAll'));yield()=>D&&D.landed>0;yield*press($('bOne'));yield()=>P.done;yield 2.4;yield*press($('shEndB'));yield .4;
+ while(cur()!==S.prizes[S.prizes.length-1]){$('pNext').click();yield .22}yield .2;yield*press($('bOne'));yield()=>P.done}
+const demoTick=dt=>{if(!dI)dI=script();if(dI.end)return;if(typeof dW==='function'){if(!dW())return;dW=0}dW-=dt;for(let g=0;dW<=0&&g<9;g++){const r=dI.next();if(r.done){dI.end=1;return}if(typeof r.value==='function'){dW=r.value;return}dW+=r.value}};
+
+/* ═════════ 12. 開始 ═════════ */
+AIR=mkAir(visRand);reparse();render();
+await RAPIER.init();window.__draw.ready=true;
+try{await build()}catch(e){console.warn('3D 開不了：'+e.message);K=null;const c=document.querySelector('canvas#kit');c&&c.remove();document.body.style.background='#c4261d';msg('這台裝置開不了 3D 畫面，一樣可以公平抽獎，會直接顯示名字。',{sec:6})}
+render();sync();if(half){save();msg(`上次有 ${half} 位剛選出來網頁就關了，已經幫你補記在「結果」。`,{sec:8})}
+if(K)K.run();else window.__ready=true;
+if('ResizeObserver'in window)new ResizeObserver(()=>layout()).observe($('ctl'));
+</script><!-- EmilyDuet:start -->
+<a id="ed-credit" href="https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ" target="_blank" rel="noopener" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;writing-mode:vertical-rl;padding:10px 4px;border-radius:0 7px 7px 0;background:rgba(12,15,26,.55);color:#fff;font:600 12px/1.2 system-ui,'Microsoft JhengHei',sans-serif;letter-spacing:.06em;text-decoration:none">EmilyDuet</a>
+<script>(()=>{const a=document.getElementById('ed-credit'),h=location.hostname;for(const k of['pointerdown','mousedown','touchstart','click'])a.addEventListener(k,e=>e.stopPropagation());
+if(h&&h!=='emilyduet.github.io'&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)){a.textContent='原作 EmilyDuet，看原版';a.href='https://emilyduet.github.io/party-lucky-draw/'}
+console.log('%cEmilyDuet','font:700 22px sans-serif;color:#ff8a5c','\n原版：https://emilyduet.github.io/party-lucky-draw/\n頻道：https://www.youtube.com/channel/UC3T-DiCgDp4_JdcTGE6ZIFQ\n授權：CC BY-NC 4.0，分享請標示出處')})()</script>
+<!-- EmilyDuet:end -->
+</body></html>
