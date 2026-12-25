@@ -6,6 +6,8 @@
 
 **直接用（手機、電腦都可以，不用下載、不用註冊）：https://emilyduet.github.io/party-lucky-draw/**
 
+影片：https://youtu.be/8T8Johy1hc4
+
 ![名字放到最大，最後一排也看得到](media/win.jpg)
 
 ## 怎麼用
